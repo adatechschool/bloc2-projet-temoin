@@ -33,6 +33,7 @@ git switch main           # revenir à la dernière version
 | `s17` | Tester                                        | [Plan de tests](docs/plan-de-tests.md), tests unitaires des services, tests d'intégration sur PostgreSQL (dont un test de concurrence), couverture                                           |
 | `s19` | Intégrer l'IA                                 | [Proposition de version FALC](docs/ia.md) par un modèle de langage (Ollama, Groq ou Mistral via `.env`), sortie JSON validée, tests avec un modèle simulé                                    |
 | `s22` | Rendre le projet installable                  | Un Dockerfile par service, Docker Compose (base, API, front), migrations au démarrage, `.env.example` documenté                                                                              |
+| `s24` | Automatiser                                   | [Intégration continue](docs/integration-continue.md) GitHub Actions : style, lint, tests sur PostgreSQL, construction, images Docker                                                         |
 
 ## Lancer avec Docker (le plus simple)
 
