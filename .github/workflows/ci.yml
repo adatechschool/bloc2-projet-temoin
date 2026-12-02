@@ -1,0 +1,79 @@
+# Intégration continue : à chaque push et à chaque demande de fusion,
+# on vérifie le style, on lance les tests, on construit l'application et les images.
+name: CI
+
+on:
+  push:
+    branches: [main, production]
+  pull_request:
+
+# Si on pousse deux fois de suite sur la même branche, on annule la première exécution.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualite:
+    name: Style et lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      # A06 · Échoue si une dépendance a une faille connue de gravité haute ou critique.
+      - run: npm audit --audit-level=high
+
+  tests:
+    name: Tests (unitaires et intégration)
+    runs-on: ubuntu-latest
+    # Une vraie base PostgreSQL, juste pour les tests d'intégration.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ateliers_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL_TEST: postgres://postgres:postgres@localhost:5432/ateliers_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:couverture --workspace api
+      - name: Garder le rapport de couverture
+        uses: actions/upload-artifact@v4
+        with:
+          name: couverture
+          path: api/coverage/
+
+  construction:
+    name: Construction
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  images:
+    name: Images Docker
+    runs-on: ubuntu-latest
+    needs: [qualite, tests]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f api/Dockerfile -t ateliers-api .
+      - run: docker build -f web/Dockerfile -t ateliers-web .

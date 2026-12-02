@@ -16,6 +16,7 @@ export interface InscriptionsVerrouillees {
 
 export interface InscriptionsRepository {
   listerPourAtelier(atelierId: number): Promise<Inscription[]>;
+  listerPourPersonne(personneId: number): Promise<Inscription[]>;
   /** Exécute `travail` en verrouillant l'atelier, dans une transaction. */
   avecAtelierVerrouille<T>(
     atelierId: number,

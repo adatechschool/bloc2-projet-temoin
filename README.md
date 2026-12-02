@@ -28,8 +28,36 @@ git switch main           # revenir à la dernière version
 | `s10` | Modéliser la base de données                  | [MCD, MLD et règles de gestion](docs/donnees.md), script de création SQL et données de démonstration                                                                                         |
 | `s11` | Requêter les données                          | Couche d'accès aux données PostgreSQL avec requêtes paramétrées, migrations, [requêtes avancées](api/db/requetes-avancees.sql), [relationnel ou documents](docs/relationnel-ou-documents.md) |
 | `s13` | Composants métier côté serveur                | CRUD des ateliers, inscriptions avec liste d'attente (verrou de transaction), validation Zod, gestionnaire d'erreurs centralisé                                                              |
+| `s14` | Interface React                               | Écrans branchés sur l'API (liste, détail, inscription, création), états chargement / erreur / vide, formulaire accessible                                                                    |
+| `s16` | Authentification et autorisation              | Création de compte et connexion (bcrypt, JWT), rôles public et bibliothécaire, routes protégées, session côté front                                                                          |
+| `s17` | Tester                                        | [Plan de tests](docs/plan-de-tests.md), tests unitaires des services, tests d'intégration sur PostgreSQL (dont un test de concurrence), couverture                                           |
+| `s19` | Intégrer l'IA                                 | [Proposition de version FALC](docs/ia.md) par un modèle de langage (Ollama, Groq ou Mistral via `.env`), sortie JSON validée, tests avec un modèle simulé                                    |
+| `s22` | Rendre le projet installable                  | Un Dockerfile par service, Docker Compose (base, API, front), migrations au démarrage, `.env.example` documenté                                                                              |
+| `s24` | Automatiser                                   | [Intégration continue](docs/integration-continue.md) GitHub Actions : style, lint, tests sur PostgreSQL, construction, images Docker                                                         |
+| `s25` | Sécuriser l'application                       | [Rapport de risques OWASP](docs/securite.md), en-têtes de sécurité, limite d'essais de connexion, taille des requêtes, tests d'injection de consigne                                         |
+| `s27` | Mettre en production                          | [Déploiement](docs/deploiement.md) sur Render et Neon (préproduction puis production), CORS, procédure de retour arrière                                                                     |
+| `s28` | Superviser et maîtriser les coûts             | [Supervision](docs/supervision.md) : métriques Prometheus (requêtes, erreurs, appels et jetons IA), tableau de bord Grafana, alerte sur le taux d'erreur, méthode de calcul du coût de l'IA  |
+| `s31` | Consolider                                    | [Audit d'accessibilité](docs/accessibilite.md) (axe-core et vérifications manuelles RGAA), titres de page, lien d'évitement corrigé                                                          |
 
-## Démarrer
+## Lancer avec Docker (le plus simple)
+
+Prérequis : Docker et Docker Compose.
+
+```bash
+cp .env.example .env            # puis changer POSTGRES_PASSWORD et JWT_SECRET
+docker compose up --build       # base, API et front ; les migrations s'appliquent au démarrage
+docker compose exec api node dist/db/charger-demo.js   # facultatif : données fictives
+```
+
+L'application est sur http://localhost:8080. Pour tout arrêter : `docker compose down` (ajouter `-v` pour effacer aussi la base).
+
+| Variable                                            | Rôle                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Accès à la base, utilisés par le conteneur `db` et par l'API        |
+| `JWT_SECRET`                                        | Secret de signature des jetons de connexion, au moins 32 caractères |
+| `IA_URL`, `IA_MODELE`, `IA_CLE`                     | Le modèle de langage (facultatif), voir [docs/ia.md](docs/ia.md)    |
+
+## Démarrer sans Docker (pour développer)
 
 Prérequis : Node 22 (voir `.nvmrc`) et PostgreSQL.
 
@@ -37,39 +65,50 @@ Prérequis : Node 22 (voir `.nvmrc`) et PostgreSQL.
 npm install        # installe les dépendances de tout le dépôt
 cp api/.env.example api/.env    # puis adapter DATABASE_URL
 createdb ateliers
+createdb ateliers_test          # base vidée par les tests d'intégration
 npm run db:migrer -w api        # crée les tables
 npm run db:demo -w api          # ajoute des données fictives
 npm test           # lance les tests
 npm run lint       # vérifie le style et les erreurs courantes
 npm run format     # remet le code en forme avec Prettier
 npm run dev -w api # lance l'API sur http://localhost:3000
+npm run dev -w web # lance le front sur http://localhost:5173 (dans un autre terminal)
 ```
+
+Comptes de démonstration (tous fictifs), mot de passe `demo-ateliers-2027` :
+
+| Compte                                                                    | Rôle           |
+| ------------------------------------------------------------------------- | -------------- |
+| `nadia@mediatheque.example`                                               | bibliothécaire |
+| `louis@exemple.example`, `awa@exemple.example`, `camille@exemple.example` | public         |
 
 Essayer l'API :
 
 ```bash
-curl http://localhost:3000/ateliers
-curl http://localhost:3000/ateliers/3
+# Se connecter et garder le jeton
+JETON=$(curl -s -X POST http://localhost:3000/auth/connexion -H 'Content-Type: application/json' \
+  -d '{"email":"louis@exemple.example","motDePasse":"demo-ateliers-2027"}' | node -pe "JSON.parse(require('fs').readFileSync(0)).jeton")
 
-# Créer un atelier
-curl -X POST http://localhost:3000/ateliers -H 'Content-Type: application/json' \
-  -d '{"titre":"Fabriquer un herbier","description":"Sécher et classer des plantes.","debut":"2027-03-10T14:00:00+01:00","dureeMinutes":90,"places":1,"lieu":"Jardin","creePar":1}'
-
-# Inscrire la personne 2 à l'atelier 5, puis la désinscrire
-curl -X POST http://localhost:3000/ateliers/5/inscriptions -H 'Content-Type: application/json' -d '{"personneId":2}'
-curl -X DELETE http://localhost:3000/ateliers/5/inscriptions/2
+# S'inscrire à l'atelier 1, voir ses inscriptions, se désinscrire
+curl -X POST http://localhost:3000/ateliers/1/inscriptions -H "Authorization: Bearer $JETON"
+curl http://localhost:3000/moi/inscriptions -H "Authorization: Bearer $JETON"
+curl -X DELETE http://localhost:3000/ateliers/1/inscriptions/moi -H "Authorization: Bearer $JETON"
 ```
 
-| Méthode | Route                                    | Effet                                                 | Codes              |
-| ------- | ---------------------------------------- | ----------------------------------------------------- | ------------------ |
-| GET     | `/ateliers`                              | Liste des ateliers                                    | 200                |
-| POST    | `/ateliers`                              | Crée un atelier                                       | 201, 400           |
-| GET     | `/ateliers/:id`                          | Un atelier                                            | 200, 404           |
-| PATCH   | `/ateliers/:id`                          | Modifie un atelier                                    | 200, 400, 404, 422 |
-| DELETE  | `/ateliers/:id`                          | Supprime un atelier                                   | 204, 404           |
-| GET     | `/ateliers/:id/inscriptions`             | Inscriptions d'un atelier                             | 200, 404           |
-| POST    | `/ateliers/:id/inscriptions`             | Inscrit (confirmée ou en liste d'attente)             | 201, 404, 409, 422 |
-| DELETE  | `/ateliers/:id/inscriptions/:personneId` | Désinscrit et libère la place pour la liste d'attente | 200, 404           |
+| Méthode             | Route                                    | Accès          | Effet                                                  |
+| ------------------- | ---------------------------------------- | -------------- | ------------------------------------------------------ |
+| POST                | `/auth/compte`                           | tout le monde  | Crée un compte public et renvoie un jeton              |
+| POST                | `/auth/connexion`                        | tout le monde  | Renvoie un jeton                                       |
+| GET                 | `/moi`                                   | connectée      | La personne connectée                                  |
+| GET                 | `/moi/inscriptions`                      | connectée      | Ses inscriptions                                       |
+| GET                 | `/ateliers`, `/ateliers/:id`             | tout le monde  | Liste et détail des ateliers                           |
+| POST, PATCH, DELETE | `/ateliers`, `/ateliers/:id`             | bibliothécaire | Créer, modifier, supprimer un atelier                  |
+| GET                 | `/ateliers/:id/inscriptions`             | bibliothécaire | Inscriptions d'un atelier                              |
+| POST                | `/ateliers/:id/inscriptions`             | connectée      | S'inscrire (confirmée ou liste d'attente)              |
+| DELETE              | `/ateliers/:id/inscriptions/moi`         | connectée      | Se désinscrire ; la place revient à la liste d'attente |
+| DELETE              | `/ateliers/:id/inscriptions/:personneId` | bibliothécaire | Désinscrire une personne                               |
+
+Codes d'erreur : 400 données invalides · 401 non connectée · 403 pas le droit · 404 introuvable · 409 conflit (déjà inscrite) · 422 règle métier (atelier commencé).
 
 ## Organisation du dépôt
 
@@ -83,7 +122,12 @@ api/                 l'interface de programmation (Node, Express, TypeScript)
   src/middlewares/   gestionnaire d'erreurs centralisé
   src/repositories/  couche d'accès aux données
   db/migrations/     les scripts SQL de création et d'évolution de la base
-  tests/             les tests Vitest
+  tests/unitaires/   tests sans base de données
+  tests/integration/ tests sur une vraie base PostgreSQL
+web/                 le front (React, TypeScript, Vite)
+  src/pages/         un composant par écran
+  src/components/    composants réutilisables (champ de formulaire accessible, états)
+  src/api.ts         les appels à l'API, typés
 docs/                architecture et décisions d'architecture (ADR)
 ```
 

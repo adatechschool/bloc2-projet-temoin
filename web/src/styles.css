@@ -1,0 +1,188 @@
+/* Couleurs choisies pour un contraste d'au moins 4,5:1 sur fond blanc (RGAA 3.2). */
+:root {
+  --texte: #1c1b22;
+  --fond: #ffffff;
+  --accent: #6a1b9a;
+  --erreur: #b00020;
+  --succes: #1b5e20;
+  --bordure: #6b6b76;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--texte);
+  background: var(--fond);
+}
+
+body {
+  margin: 0;
+}
+
+main,
+.entete {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* Le focus reste toujours visible au clavier. */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.evitement {
+  position: absolute;
+  left: -9999px;
+}
+.evitement:focus {
+  left: 1rem;
+  top: 1rem;
+  background: var(--fond);
+  padding: 0.5rem;
+}
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--bordure);
+}
+.logo {
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin: 0;
+}
+.entete ul {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.entete a[aria-current='page'] {
+  font-weight: 700;
+}
+
+.cartes {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+.carte {
+  border: 1px solid var(--bordure);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+.carte h2 {
+  font-size: 1.125rem;
+  margin-top: 0;
+}
+.places {
+  font-weight: 600;
+  color: var(--succes);
+}
+/* L'information « complet » est donnée par le texte, la couleur ne fait que la renforcer. */
+.places--complet {
+  color: var(--erreur);
+}
+
+.infos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+.infos dt {
+  font-weight: 600;
+}
+.infos dd {
+  margin: 0;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  max-width: 32rem;
+}
+.champ label {
+  font-weight: 600;
+}
+.champ__aide {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.champ input,
+.champ textarea,
+select {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--bordure);
+  border-radius: 0.25rem;
+}
+.champ--erreur input,
+.champ--erreur textarea {
+  border: 2px solid var(--erreur);
+}
+.champ__erreur {
+  color: var(--erreur);
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.25rem;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.alerte {
+  margin: 1rem 0;
+}
+.alerte:not(:empty) {
+  padding: 0.75rem;
+  border-left: 4px solid var(--succes);
+}
+.alerte--erreur:not(:empty) {
+  border-left-color: var(--erreur);
+}
+.etat--erreur {
+  color: var(--erreur);
+}
+/* Bouton qui a l'apparence d'un lien (action, pas navigation : on garde un vrai bouton). */
+button.lien {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* La version FALC met une phrase par ligne : on garde les retours à la ligne. */
+.description {
+  white-space: pre-line;
+}
+
+.encadre {
+  margin-top: 2rem;
+  padding: 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: 0.5rem;
+}
+.encadre textarea {
+  max-width: 100%;
+}

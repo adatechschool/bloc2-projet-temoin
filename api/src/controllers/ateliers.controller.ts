@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { personneConnectee } from '../middlewares/auth.js';
 import type { AteliersService } from '../services/ateliers.service.js';
 import {
   schemaModificationAtelier,
@@ -23,13 +24,21 @@ export class AteliersController {
   };
 
   creer = async (req: Request, res: Response): Promise<void> => {
-    const atelier = await this.service.creer(schemaNouvelAtelier.parse(req.body));
+    const atelier = await this.service.creer({
+      ...schemaNouvelAtelier.parse(req.body),
+      creePar: personneConnectee(req).id,
+    });
     res.status(201).location(`/ateliers/${atelier.id}`).json(atelier);
   };
 
   modifier = async (req: Request, res: Response): Promise<void> => {
     const { id } = schemaParamsAtelier.parse(req.params);
     res.json(await this.service.modifier(id, schemaModificationAtelier.parse(req.body)));
+  };
+
+  proposerFalc = async (req: Request, res: Response): Promise<void> => {
+    const { id } = schemaParamsAtelier.parse(req.params);
+    res.json(await this.service.proposerFalc(id));
   };
 
   supprimer = async (req: Request, res: Response): Promise<void> => {

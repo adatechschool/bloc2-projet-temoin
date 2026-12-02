@@ -35,6 +35,14 @@ export class InscriptionsPostgres implements InscriptionsRepository {
     return rows.map(versInscription);
   }
 
+  async listerPourPersonne(personneId: number): Promise<Inscription[]> {
+    const { rows } = await this.pool.query<LigneInscription>(
+      `SELECT ${COLONNES} FROM inscriptions WHERE personne_id = $1 ORDER BY inscrit_le`,
+      [personneId],
+    );
+    return rows.map(versInscription);
+  }
+
   async avecAtelierVerrouille<T>(
     atelierId: number,
     travail: (inscriptions: InscriptionsVerrouillees) => Promise<T>,
