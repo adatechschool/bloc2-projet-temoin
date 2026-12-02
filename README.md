@@ -25,6 +25,7 @@ git switch main           # revenir à la dernière version
 | ----- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `s07` | Environnement TypeScript et collaboration Git | TypeScript strict, ESLint, Prettier, un premier test Vitest                                                                                                               |
 | `s08` | Architecture en couches et API                | API Express en trois couches (routes, contrôleurs, services), stockage en mémoire, [schéma](docs/architecture.md) et [ADR 0001](docs/adr/0001-architecture-en-couches.md) |
+| `s10` | Modéliser la base de données                  | [MCD, MLD et règles de gestion](docs/donnees.md), script de création SQL et données de démonstration                                                                      |
 
 ## Démarrer
 
@@ -54,6 +55,7 @@ api/                 l'interface de programmation (Node, Express, TypeScript)
   src/services/      couche métier : les règles de la médiathèque
   src/domain/        types et fonctions métier, sans base ni réseau
   src/repositories/  couche d'accès aux données
+  db/migrations/     les scripts SQL de création et d'évolution de la base
   tests/             les tests Vitest
 docs/                architecture et décisions d'architecture (ADR)
 ```
