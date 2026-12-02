@@ -37,6 +37,7 @@ git switch main           # revenir à la dernière version
 | `s25` | Sécuriser l'application                       | [Rapport de risques OWASP](docs/securite.md), en-têtes de sécurité, limite d'essais de connexion, taille des requêtes, tests d'injection de consigne                                         |
 | `s27` | Mettre en production                          | [Déploiement](docs/deploiement.md) sur Render et Neon (préproduction puis production), CORS, procédure de retour arrière                                                                     |
 | `s28` | Superviser et maîtriser les coûts             | [Supervision](docs/supervision.md) : métriques Prometheus (requêtes, erreurs, appels et jetons IA), tableau de bord Grafana, alerte sur le taux d'erreur, méthode de calcul du coût de l'IA  |
+| `s31` | Consolider                                    | [Audit d'accessibilité](docs/accessibilite.md) (axe-core et vérifications manuelles RGAA), titres de page, lien d'évitement corrigé                                                          |
 
 ## Lancer avec Docker (le plus simple)
 
