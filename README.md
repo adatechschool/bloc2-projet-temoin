@@ -21,9 +21,10 @@ git switch --detach s08   # le code à la fin de la séquence 8
 git switch main           # revenir à la dernière version
 ```
 
-| Tag   | Séquence                                      | Ce qui apparaît                                             |
-| ----- | --------------------------------------------- | ----------------------------------------------------------- |
-| `s07` | Environnement TypeScript et collaboration Git | TypeScript strict, ESLint, Prettier, un premier test Vitest |
+| Tag   | Séquence                                      | Ce qui apparaît                                                                                                                                                           |
+| ----- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `s07` | Environnement TypeScript et collaboration Git | TypeScript strict, ESLint, Prettier, un premier test Vitest                                                                                                               |
+| `s08` | Architecture en couches et API                | API Express en trois couches (routes, contrôleurs, services), stockage en mémoire, [schéma](docs/architecture.md) et [ADR 0001](docs/adr/0001-architecture-en-couches.md) |
 
 ## Démarrer
 
@@ -34,14 +35,27 @@ npm install        # installe les dépendances de tout le dépôt
 npm test           # lance les tests
 npm run lint       # vérifie le style et les erreurs courantes
 npm run format     # remet le code en forme avec Prettier
+npm run dev -w api # lance l'API sur http://localhost:3000
+```
+
+Essayer l'API :
+
+```bash
+curl http://localhost:3000/ateliers
+curl http://localhost:3000/ateliers/1
 ```
 
 ## Organisation du dépôt
 
 ```
-api/          l'interface de programmation (Node, Express, TypeScript)
-  src/domain/ les règles métier, sans base ni réseau
-  tests/      les tests Vitest
+api/                 l'interface de programmation (Node, Express, TypeScript)
+  src/routes/        couche présentation : les URL
+  src/controllers/   couche présentation : HTTP vers service
+  src/services/      couche métier : les règles de la médiathèque
+  src/domain/        types et fonctions métier, sans base ni réseau
+  src/repositories/  couche d'accès aux données
+  tests/             les tests Vitest
+docs/                architecture et décisions d'architecture (ADR)
 ```
 
 Les règles de travail en équipe (branches, messages de commit, demandes de fusion) sont dans [CONTRIBUTING.md](CONTRIBUTING.md).
