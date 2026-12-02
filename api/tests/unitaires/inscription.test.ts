@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { statutPourNouvelleInscription } from '../src/domain/inscription.js';
+import { statutPourNouvelleInscription } from '../../src/domain/inscription.js';
 
 describe('statutPourNouvelleInscription', () => {
   it("confirme tant qu'il reste une place", () => {

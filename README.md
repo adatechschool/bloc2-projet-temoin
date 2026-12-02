@@ -30,6 +30,7 @@ git switch main           # revenir à la dernière version
 | `s13` | Composants métier côté serveur                | CRUD des ateliers, inscriptions avec liste d'attente (verrou de transaction), validation Zod, gestionnaire d'erreurs centralisé                                                              |
 | `s14` | Interface React                               | Écrans branchés sur l'API (liste, détail, inscription, création), états chargement / erreur / vide, formulaire accessible                                                                    |
 | `s16` | Authentification et autorisation              | Création de compte et connexion (bcrypt, JWT), rôles public et bibliothécaire, routes protégées, session côté front                                                                          |
+| `s17` | Tester                                        | [Plan de tests](docs/plan-de-tests.md), tests unitaires des services, tests d'intégration sur PostgreSQL (dont un test de concurrence), couverture                                           |
 
 ## Démarrer
 
@@ -39,6 +40,7 @@ Prérequis : Node 22 (voir `.nvmrc`) et PostgreSQL.
 npm install        # installe les dépendances de tout le dépôt
 cp api/.env.example api/.env    # puis adapter DATABASE_URL
 createdb ateliers
+createdb ateliers_test          # base vidée par les tests d'intégration
 npm run db:migrer -w api        # crée les tables
 npm run db:demo -w api          # ajoute des données fictives
 npm test           # lance les tests
@@ -95,7 +97,8 @@ api/                 l'interface de programmation (Node, Express, TypeScript)
   src/middlewares/   gestionnaire d'erreurs centralisé
   src/repositories/  couche d'accès aux données
   db/migrations/     les scripts SQL de création et d'évolution de la base
-  tests/             les tests Vitest
+  tests/unitaires/   tests sans base de données
+  tests/integration/ tests sur une vraie base PostgreSQL
 web/                 le front (React, TypeScript, Vite)
   src/pages/         un composant par écran
   src/components/    composants réutilisables (champ de formulaire accessible, états)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculerFin, estCommence, formaterCreneau } from '../src/domain/creneau.js';
+import { calculerFin, estCommence, formaterCreneau } from '../../src/domain/creneau.js';
 
 describe('calculerFin', () => {
   it('ajoute la durée en minutes au début', () => {
