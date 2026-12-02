@@ -171,3 +171,18 @@ button.lien {
   color: var(--accent);
   text-decoration: underline;
 }
+
+/* La version FALC met une phrase par ligne : on garde les retours à la ligne. */
+.description {
+  white-space: pre-line;
+}
+
+.encadre {
+  margin-top: 2rem;
+  padding: 1rem;
+  border: 1px solid var(--bordure);
+  border-radius: 0.5rem;
+}
+.encadre textarea {
+  max-width: 100%;
+}

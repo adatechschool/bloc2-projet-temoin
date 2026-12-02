@@ -31,6 +31,7 @@ git switch main           # revenir à la dernière version
 | `s14` | Interface React                               | Écrans branchés sur l'API (liste, détail, inscription, création), états chargement / erreur / vide, formulaire accessible                                                                    |
 | `s16` | Authentification et autorisation              | Création de compte et connexion (bcrypt, JWT), rôles public et bibliothécaire, routes protégées, session côté front                                                                          |
 | `s17` | Tester                                        | [Plan de tests](docs/plan-de-tests.md), tests unitaires des services, tests d'intégration sur PostgreSQL (dont un test de concurrence), couverture                                           |
+| `s19` | Intégrer l'IA                                 | [Proposition de version FALC](docs/ia.md) par un modèle de langage (Ollama, Groq ou Mistral via `.env`), sortie JSON validée, tests avec un modèle simulé                                    |
 
 ## Démarrer
 

@@ -3,6 +3,7 @@ import { AteliersController } from './controllers/ateliers.controller.js';
 import { AuthController } from './controllers/auth.controller.js';
 import { InscriptionsController } from './controllers/inscriptions.controller.js';
 import { authentifier } from './middlewares/auth.js';
+import type { ModeleLangage } from './ia/modele.js';
 import { gestionnaireErreurs, routeInconnue } from './middlewares/erreurs.js';
 import type { AteliersRepository } from './repositories/ateliers.repository.js';
 import type { InscriptionsRepository } from './repositories/inscriptions.repository.js';
@@ -19,6 +20,8 @@ export interface Dependances {
   personnes: PersonnesRepository;
   /** Secret de signature des jetons (variable JWT_SECRET). */
   secretJwt: string;
+  /** Modèle de langage (facultatif : sans lui, la proposition FALC est désactivée). */
+  modele?: ModeleLangage;
   /** Horloge injectable : les tests peuvent fixer « maintenant ». */
   maintenant?: () => Date;
 }
@@ -33,7 +36,7 @@ export function creerApp(deps: Dependances): Express {
   });
 
   const authService = new AuthService(deps.personnes, deps.secretJwt);
-  const ateliersService = new AteliersService(deps.ateliers);
+  const ateliersService = new AteliersService(deps.ateliers, deps.modele);
   const inscriptionsService = new InscriptionsService(
     ateliersService,
     deps.inscriptions,

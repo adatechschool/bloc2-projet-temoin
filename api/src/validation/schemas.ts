@@ -33,7 +33,11 @@ const champsAtelier = {
 export const schemaNouvelAtelier = z.object(champsAtelier);
 
 export const schemaModificationAtelier = z
-  .object(champsAtelier)
+  .object({
+    ...champsAtelier,
+    // null retire la version FALC publiée.
+    descriptionFalc: z.string().trim().min(1).max(800).nullable(),
+  })
   .partial()
   .refine((valeur) => Object.keys(valeur).length > 0, 'Aucun champ à modifier.');
 

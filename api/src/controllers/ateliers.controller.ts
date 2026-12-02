@@ -36,6 +36,11 @@ export class AteliersController {
     res.json(await this.service.modifier(id, schemaModificationAtelier.parse(req.body)));
   };
 
+  proposerFalc = async (req: Request, res: Response): Promise<void> => {
+    const { id } = schemaParamsAtelier.parse(req.params);
+    res.json(await this.service.proposerFalc(id));
+  };
+
   supprimer = async (req: Request, res: Response): Promise<void> => {
     const { id } = schemaParamsAtelier.parse(req.params);
     await this.service.supprimer(id);

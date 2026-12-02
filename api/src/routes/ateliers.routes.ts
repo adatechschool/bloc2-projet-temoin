@@ -20,6 +20,7 @@ export function routesAteliers(
   router.post('/', ...bibliothecaire, ateliers.creer);
   router.patch('/:id', ...bibliothecaire, ateliers.modifier);
   router.delete('/:id', ...bibliothecaire, ateliers.supprimer);
+  router.post('/:id/falc', ...bibliothecaire, ateliers.proposerFalc);
 
   router.get('/:id/inscriptions', ...bibliothecaire, inscriptions.lister);
   router.post('/:id/inscriptions', authentifie, inscriptions.inscrire);

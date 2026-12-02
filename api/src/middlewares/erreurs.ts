@@ -3,6 +3,7 @@ import { ZodError, z } from 'zod';
 import {
   ErreurAuthentification,
   ErreurConflit,
+  ErreurIA,
   ErreurInterdit,
   ErreurIntrouvable,
   ErreurRegleMetier,
@@ -35,6 +36,12 @@ export const gestionnaireErreurs: ErrorRequestHandler = (erreur, _req, res, _nex
   }
   if (erreur instanceof ErreurRegleMetier) {
     res.status(422).json({ erreur: erreur.message });
+    return;
+  }
+  if (erreur instanceof ErreurIA) {
+    // Le détail technique (cause) reste dans les journaux du serveur.
+    console.error(erreur);
+    res.status(502).json({ erreur: erreur.message });
     return;
   }
   if (erreur instanceof SyntaxError && 'body' in erreur) {

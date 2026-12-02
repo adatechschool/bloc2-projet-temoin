@@ -1,4 +1,7 @@
+import bcrypt from 'bcryptjs';
+import request from 'supertest';
 import { creerApp } from '../src/app.js';
+import type { ModeleLangage } from '../src/ia/modele.js';
 import {
   AteliersEnMemoire,
   InscriptionsEnMemoire,
@@ -38,7 +41,7 @@ export function servicesEnMemoire(maintenant = () => AVANT_LES_ATELIERS) {
   return { stockage, ateliers, inscriptions };
 }
 
-export function appEnMemoire() {
+export function appEnMemoire(modele?: ModeleLangage) {
   const stockage = new StockageEnMemoire();
   const personnes = new PersonnesEnMemoire();
   const app = creerApp({
@@ -46,7 +49,23 @@ export function appEnMemoire() {
     inscriptions: new InscriptionsEnMemoire(stockage),
     personnes,
     secretJwt: SECRET_TEST,
+    modele,
     maintenant: () => AVANT_LES_ATELIERS,
   });
-  return { app, stockage, personnes };
+
+  /** Crée une bibliothécaire et renvoie l'en-tête Authorization prêt à l'emploi. */
+  async function enteteBibliothecaire(): Promise<string> {
+    await personnes.creer({
+      nom: 'Nadia',
+      email: 'nadia@test.example',
+      role: 'bibliothecaire',
+      motDePasseHash: await bcrypt.hash('mot-de-passe-long', 4),
+    });
+    const { body } = await request(app)
+      .post('/auth/connexion')
+      .send({ email: 'nadia@test.example', motDePasse: 'mot-de-passe-long' });
+    return `Bearer ${body.jeton}`;
+  }
+
+  return { app, stockage, personnes, enteteBibliothecaire };
 }

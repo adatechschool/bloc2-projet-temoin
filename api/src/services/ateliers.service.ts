@@ -1,4 +1,6 @@
 import type { Atelier, ModificationAtelier, NouvelAtelier } from '../domain/atelier.js';
+import { type PropositionFalc, proposerFalc } from '../ia/falc.js';
+import type { ModeleLangage } from '../ia/modele.js';
 import type { AteliersRepository } from '../repositories/ateliers.repository.js';
 import { ErreurIntrouvable, ErreurRegleMetier } from './erreurs.js';
 
@@ -7,7 +9,10 @@ import { ErreurIntrouvable, ErreurRegleMetier } from './erreurs.js';
  * Elle ne connaît ni Express (pas de req, pas de res) ni SQL.
  */
 export class AteliersService {
-  constructor(private readonly repository: AteliersRepository) {}
+  constructor(
+    private readonly repository: AteliersRepository,
+    private readonly modele?: ModeleLangage,
+  ) {}
 
   lister(): Promise<Atelier[]> {
     return this.repository.lister();
@@ -36,6 +41,20 @@ export class AteliersService {
     const modifie = await this.repository.modifier(id, modification);
     if (!modifie) throw new ErreurIntrouvable(`Aucun atelier avec l'identifiant ${id}.`);
     return modifie;
+  }
+
+  /**
+   * Demande au modèle une version FALC de la description.
+   * Rien n'est enregistré : la bibliothécaire relit, corrige, puis publie avec `modifier`.
+   */
+  async proposerFalc(id: number): Promise<PropositionFalc> {
+    if (!this.modele) {
+      throw new ErreurRegleMetier(
+        "Aucun modèle de langage n'est configuré (voir IA_URL dans .env).",
+      );
+    }
+    const atelier = await this.obtenir(id);
+    return proposerFalc(this.modele, atelier.titre, atelier.description);
   }
 
   async supprimer(id: number): Promise<void> {

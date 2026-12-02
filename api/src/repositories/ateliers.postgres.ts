@@ -8,6 +8,7 @@ interface LigneAtelier {
   id: number;
   titre: string;
   description: string;
+  description_falc: string | null;
   debut: Date;
   duree_minutes: number;
   places: number;
@@ -16,7 +17,7 @@ interface LigneAtelier {
 }
 
 const SELECT_ATELIER = `
-  SELECT a.id, a.titre, a.description, a.debut, a.duree_minutes, a.places, a.lieu,
+  SELECT a.id, a.titre, a.description, a.description_falc, a.debut, a.duree_minutes, a.places, a.lieu,
          a.places - COUNT(i.personne_id) FILTER (WHERE i.statut = 'confirmee')::int AS places_restantes
   FROM ateliers a
   LEFT JOIN inscriptions i ON i.atelier_id = a.id
@@ -26,6 +27,7 @@ const SELECT_ATELIER = `
 const COLONNES: Record<keyof ModificationAtelier, string> = {
   titre: 'titre',
   description: 'description',
+  descriptionFalc: 'description_falc',
   debut: 'debut',
   dureeMinutes: 'duree_minutes',
   places: 'places',
@@ -37,6 +39,7 @@ function versAtelier(ligne: LigneAtelier): Atelier {
     id: ligne.id,
     titre: ligne.titre,
     description: ligne.description,
+    descriptionFalc: ligne.description_falc,
     debut: ligne.debut,
     dureeMinutes: ligne.duree_minutes,
     places: ligne.places,

@@ -3,6 +3,7 @@ export interface Atelier {
   id: number;
   titre: string;
   description: string;
+  descriptionFalc: string | null;
   debut: string;
   dureeMinutes: number;
   places: number;
@@ -31,4 +32,9 @@ export interface Personne {
 export interface Session {
   jeton: string;
   personne: Personne;
+}
+
+export interface PropositionFalc {
+  descriptionFalc: string;
+  motsDifficiles: string[];
 }

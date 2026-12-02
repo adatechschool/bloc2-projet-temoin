@@ -1,4 +1,4 @@
-import type { Atelier, ErreursChamps, Inscription, Session } from './types';
+import type { Atelier, ErreursChamps, Inscription, PropositionFalc, Session } from './types';
 
 /** Erreur renvoyée par l'API, avec le code HTTP et, si besoin, les erreurs par champ. */
 export class ErreurApi extends Error {
@@ -49,6 +49,10 @@ export const api = {
   obtenirAtelier: (id: number) => requete<Atelier>(`/ateliers/${id}`),
   creerAtelier: (atelier: Record<string, unknown>) =>
     requete<Atelier>('/ateliers', { method: 'POST', body: JSON.stringify(atelier) }),
+  modifierAtelier: (id: number, modification: Partial<Atelier>) =>
+    requete<Atelier>(`/ateliers/${id}`, { method: 'PATCH', body: JSON.stringify(modification) }),
+  proposerFalc: (id: number) =>
+    requete<PropositionFalc>(`/ateliers/${id}/falc`, { method: 'POST' }),
   mesInscriptions: () => requete<Inscription[]>('/moi/inscriptions'),
   inscrire: (atelierId: number) =>
     requete<Inscription>(`/ateliers/${atelierId}/inscriptions`, { method: 'POST' }),

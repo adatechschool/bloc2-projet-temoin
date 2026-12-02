@@ -22,8 +22,10 @@ export class StockageEnMemoire {
   private prochainId = 1;
   private horloge = 0;
 
-  ajouterAtelier(atelier: Omit<AtelierStocke, 'id'>): AtelierStocke {
-    const stocke = { id: this.prochainId++, ...atelier };
+  ajouterAtelier(
+    atelier: Omit<AtelierStocke, 'id' | 'descriptionFalc'> & { descriptionFalc?: string | null },
+  ): AtelierStocke {
+    const stocke = { id: this.prochainId++, descriptionFalc: null, ...atelier };
     this.ateliers.push(stocke);
     return stocke;
   }

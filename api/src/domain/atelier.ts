@@ -3,6 +3,8 @@ export interface Atelier {
   id: number;
   titre: string;
   description: string;
+  /** Version facile à lire, relue et publiée par une bibliothécaire. */
+  descriptionFalc: string | null;
   debut: Date;
   dureeMinutes: number;
   places: number;
@@ -22,4 +24,6 @@ export interface NouvelAtelier {
   creePar: number;
 }
 
-export type ModificationAtelier = Partial<Omit<NouvelAtelier, 'creePar'>>;
+export type ModificationAtelier = Partial<
+  Omit<NouvelAtelier, 'creePar'> & { descriptionFalc: string | null }
+>;

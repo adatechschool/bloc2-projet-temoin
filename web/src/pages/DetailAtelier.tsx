@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, ErreurApi } from '../api';
 import { Chargement, MessageErreur } from '../components/Etats';
+import { FalcBibliothecaire } from '../components/FalcBibliothecaire';
 import { TitrePage } from '../components/TitrePage';
 import { formaterDate, formaterDuree, libellePlaces } from '../format';
 import { useSession } from '../session';
@@ -22,6 +23,7 @@ export function DetailAtelier() {
   const [resultat, recharger] = useRequete(charger);
   const [message, setMessage] = useState<{ texte: string; erreur: boolean } | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const [versionFacile, setVersionFacile] = useState(false);
 
   if (resultat.etat === 'chargement') return <Chargement quoi="de l’atelier" />;
   if (resultat.etat === 'erreur') {
@@ -79,7 +81,19 @@ export function DetailAtelier() {
           {libellePlaces(atelier.placesRestantes)} (sur {atelier.places})
         </dd>
       </dl>
-      <p>{atelier.description}</p>
+      {atelier.descriptionFalc && (
+        <button
+          type="button"
+          className="lien"
+          aria-pressed={versionFacile}
+          onClick={() => setVersionFacile((v) => !v)}
+        >
+          Lire la version facile à lire
+        </button>
+      )}
+      <p className="description">
+        {versionFacile && atelier.descriptionFalc ? atelier.descriptionFalc : atelier.description}
+      </p>
 
       {/* Zone annoncée par les lecteurs d'écran quand son contenu change. */}
       <div aria-live="polite" className={message?.erreur ? 'alerte alerte--erreur' : 'alerte'}>
@@ -108,6 +122,10 @@ export function DetailAtelier() {
         <button type="button" onClick={inscrire} disabled={envoi}>
           {atelier.placesRestantes > 0 ? 'M’inscrire' : 'M’inscrire en liste d’attente'}
         </button>
+      )}
+
+      {personne?.role === 'bibliothecaire' && (
+        <FalcBibliothecaire atelier={atelier} surPublication={recharger} />
       )}
     </article>
   );

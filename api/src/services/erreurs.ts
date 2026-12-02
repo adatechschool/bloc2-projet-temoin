@@ -27,3 +27,8 @@ export class ErreurAuthentification extends Error {
 export class ErreurInterdit extends Error {
   readonly name = 'ErreurInterdit';
 }
+
+/** Le modèle de langage est indisponible ou a répondu de façon inutilisable. → 502 */
+export class ErreurIA extends Error {
+  readonly name = 'ErreurIA';
+}
