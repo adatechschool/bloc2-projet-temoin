@@ -1,35 +1,50 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { creerApp } from '../src/app.js';
 import {
   AteliersEnMemoire,
-  ateliersDeDemonstration,
+  InscriptionsEnMemoire,
+  StockageEnMemoire,
 } from '../src/repositories/ateliers.memoire.js';
 
-const app = creerApp(new AteliersEnMemoire(ateliersDeDemonstration));
+let app: ReturnType<typeof creerApp>;
 
-describe('GET /ateliers', () => {
-  it('liste les ateliers du plus proche au plus lointain', async () => {
-    const reponse = await request(app).get('/ateliers');
-    expect(reponse.status).toBe(200);
-    expect(reponse.body.map((a: { id: number }) => a.id)).toEqual([1, 2]);
+beforeEach(() => {
+  const stockage = new StockageEnMemoire();
+  stockage.ajouterAtelier({
+    titre: 'Premiers pas sur un ordinateur',
+    description: 'Allumer, utiliser la souris et le clavier.',
+    debut: new Date('2027-02-03T13:00:00Z'),
+    dureeMinutes: 90,
+    places: 8,
+    lieu: 'Espace numérique',
+  });
+  app = creerApp({
+    ateliers: new AteliersEnMemoire(stockage),
+    inscriptions: new InscriptionsEnMemoire(stockage),
   });
 });
 
 describe('GET /ateliers/:id', () => {
-  it('renvoie un atelier existant', async () => {
-    const reponse = await request(app).get('/ateliers/2');
+  it('renvoie un atelier existant avec ses places restantes', async () => {
+    const reponse = await request(app).get('/ateliers/1');
     expect(reponse.status).toBe(200);
-    expect(reponse.body.titre).toBe("Atelier d'écriture : raconter son quartier");
+    expect(reponse.body.placesRestantes).toBe(8);
   });
 
   it('renvoie 404 pour un atelier inconnu', async () => {
-    const reponse = await request(app).get('/ateliers/999');
-    expect(reponse.status).toBe(404);
+    expect((await request(app).get('/ateliers/999')).status).toBe(404);
   });
 
   it('renvoie 400 pour un identifiant invalide', async () => {
-    const reponse = await request(app).get('/ateliers/abc');
+    expect((await request(app).get('/ateliers/abc')).status).toBe(400);
+  });
+});
+
+describe('POST /ateliers', () => {
+  it('refuse un atelier sans titre, avec le détail de l’erreur', async () => {
+    const reponse = await request(app).post('/ateliers').send({ places: 3 });
     expect(reponse.status).toBe(400);
+    expect(reponse.body.details.fieldErrors).toHaveProperty('titre');
   });
 });

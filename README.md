@@ -27,6 +27,7 @@ git switch main           # revenir à la dernière version
 | `s08` | Architecture en couches et API                | API Express en trois couches (routes, contrôleurs, services), stockage en mémoire, [schéma](docs/architecture.md) et [ADR 0001](docs/adr/0001-architecture-en-couches.md)                    |
 | `s10` | Modéliser la base de données                  | [MCD, MLD et règles de gestion](docs/donnees.md), script de création SQL et données de démonstration                                                                                         |
 | `s11` | Requêter les données                          | Couche d'accès aux données PostgreSQL avec requêtes paramétrées, migrations, [requêtes avancées](api/db/requetes-avancees.sql), [relationnel ou documents](docs/relationnel-ou-documents.md) |
+| `s13` | Composants métier côté serveur                | CRUD des ateliers, inscriptions avec liste d'attente (verrou de transaction), validation Zod, gestionnaire d'erreurs centralisé                                                              |
 
 ## Démarrer
 
@@ -48,8 +49,27 @@ Essayer l'API :
 
 ```bash
 curl http://localhost:3000/ateliers
-curl http://localhost:3000/ateliers/1
+curl http://localhost:3000/ateliers/3
+
+# Créer un atelier
+curl -X POST http://localhost:3000/ateliers -H 'Content-Type: application/json' \
+  -d '{"titre":"Fabriquer un herbier","description":"Sécher et classer des plantes.","debut":"2027-03-10T14:00:00+01:00","dureeMinutes":90,"places":1,"lieu":"Jardin","creePar":1}'
+
+# Inscrire la personne 2 à l'atelier 5, puis la désinscrire
+curl -X POST http://localhost:3000/ateliers/5/inscriptions -H 'Content-Type: application/json' -d '{"personneId":2}'
+curl -X DELETE http://localhost:3000/ateliers/5/inscriptions/2
 ```
+
+| Méthode | Route                                    | Effet                                                 | Codes              |
+| ------- | ---------------------------------------- | ----------------------------------------------------- | ------------------ |
+| GET     | `/ateliers`                              | Liste des ateliers                                    | 200                |
+| POST    | `/ateliers`                              | Crée un atelier                                       | 201, 400           |
+| GET     | `/ateliers/:id`                          | Un atelier                                            | 200, 404           |
+| PATCH   | `/ateliers/:id`                          | Modifie un atelier                                    | 200, 400, 404, 422 |
+| DELETE  | `/ateliers/:id`                          | Supprime un atelier                                   | 204, 404           |
+| GET     | `/ateliers/:id/inscriptions`             | Inscriptions d'un atelier                             | 200, 404           |
+| POST    | `/ateliers/:id/inscriptions`             | Inscrit (confirmée ou en liste d'attente)             | 201, 404, 409, 422 |
+| DELETE  | `/ateliers/:id/inscriptions/:personneId` | Désinscrit et libère la place pour la liste d'attente | 200, 404           |
 
 ## Organisation du dépôt
 
@@ -59,6 +79,8 @@ api/                 l'interface de programmation (Node, Express, TypeScript)
   src/controllers/   couche présentation : HTTP vers service
   src/services/      couche métier : les règles de la médiathèque
   src/domain/        types et fonctions métier, sans base ni réseau
+  src/validation/    schémas Zod des données entrantes
+  src/middlewares/   gestionnaire d'erreurs centralisé
   src/repositories/  couche d'accès aux données
   db/migrations/     les scripts SQL de création et d'évolution de la base
   tests/             les tests Vitest

@@ -1,6 +1,6 @@
-import type { Atelier } from '../domain/atelier.js';
+import type { Atelier, ModificationAtelier, NouvelAtelier } from '../domain/atelier.js';
 import type { AteliersRepository } from '../repositories/ateliers.repository.js';
-import { ErreurIntrouvable } from './erreurs.js';
+import { ErreurIntrouvable, ErreurRegleMetier } from './erreurs.js';
 
 /**
  * Couche métier : les règles de la médiathèque.
@@ -19,5 +19,28 @@ export class AteliersService {
       throw new ErreurIntrouvable(`Aucun atelier avec l'identifiant ${id}.`);
     }
     return atelier;
+  }
+
+  creer(atelier: NouvelAtelier): Promise<Atelier> {
+    return this.repository.creer(atelier);
+  }
+
+  async modifier(id: number, modification: ModificationAtelier): Promise<Atelier> {
+    const actuel = await this.obtenir(id);
+    const confirmees = actuel.places - actuel.placesRestantes;
+    if (modification.places !== undefined && modification.places < confirmees) {
+      throw new ErreurRegleMetier(
+        `Impossible de passer à ${modification.places} places : ${confirmees} inscriptions sont déjà confirmées.`,
+      );
+    }
+    const modifie = await this.repository.modifier(id, modification);
+    if (!modifie) throw new ErreurIntrouvable(`Aucun atelier avec l'identifiant ${id}.`);
+    return modifie;
+  }
+
+  async supprimer(id: number): Promise<void> {
+    if (!(await this.repository.supprimer(id))) {
+      throw new ErreurIntrouvable(`Aucun atelier avec l'identifiant ${id}.`);
+    }
   }
 }

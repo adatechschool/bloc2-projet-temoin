@@ -1,6 +1,7 @@
 import type pg from 'pg';
-import type { Atelier } from '../domain/atelier.js';
+import type { Atelier, ModificationAtelier, NouvelAtelier } from '../domain/atelier.js';
 import type { AteliersRepository } from './ateliers.repository.js';
+import { traduireErreurPostgres } from './erreurs-postgres.js';
 
 /** Une ligne telle que PostgreSQL la renvoie (noms de colonnes en snake_case). */
 interface LigneAtelier {
@@ -20,6 +21,16 @@ const SELECT_ATELIER = `
   FROM ateliers a
   LEFT JOIN inscriptions i ON i.atelier_id = a.id
 `;
+
+/** Correspondance entre les champs TypeScript et les colonnes SQL modifiables. */
+const COLONNES: Record<keyof ModificationAtelier, string> = {
+  titre: 'titre',
+  description: 'description',
+  debut: 'debut',
+  dureeMinutes: 'duree_minutes',
+  places: 'places',
+  lieu: 'lieu',
+};
 
 function versAtelier(ligne: LigneAtelier): Atelier {
   return {
@@ -53,5 +64,47 @@ export class AteliersPostgres implements AteliersRepository {
     );
     const ligne = rows[0];
     return ligne ? versAtelier(ligne) : undefined;
+  }
+
+  async creer(atelier: NouvelAtelier): Promise<Atelier> {
+    try {
+      const { rows } = await this.pool.query<{ id: number }>(
+        `INSERT INTO ateliers (titre, description, debut, duree_minutes, places, lieu, cree_par)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+        [
+          atelier.titre,
+          atelier.description,
+          atelier.debut,
+          atelier.dureeMinutes,
+          atelier.places,
+          atelier.lieu,
+          atelier.creePar,
+        ],
+      );
+      return (await this.trouverParId(rows[0]!.id))!;
+    } catch (erreur) {
+      traduireErreurPostgres(erreur);
+    }
+  }
+
+  async modifier(id: number, modification: ModificationAtelier): Promise<Atelier | undefined> {
+    const champs = Object.entries(modification).filter(([, valeur]) => valeur !== undefined) as [
+      keyof ModificationAtelier,
+      unknown,
+    ][];
+    if (champs.length > 0) {
+      // Les noms de colonnes viennent de COLONNES (liste fermée), les valeurs restent paramétrées.
+      const affectations = champs.map(([champ], i) => `${COLONNES[champ]} = $${i + 2}`);
+      await this.pool.query(`UPDATE ateliers SET ${affectations.join(', ')} WHERE id = $1`, [
+        id,
+        ...champs.map(([, valeur]) => valeur),
+      ]);
+    }
+    return this.trouverParId(id);
+  }
+
+  async supprimer(id: number): Promise<boolean> {
+    const { rowCount } = await this.pool.query('DELETE FROM ateliers WHERE id = $1', [id]);
+    return rowCount === 1;
   }
 }

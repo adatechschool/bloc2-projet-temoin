@@ -1,10 +1,14 @@
 import type { Request, Response } from 'express';
 import type { AteliersService } from '../services/ateliers.service.js';
-import { ErreurIntrouvable } from '../services/erreurs.js';
+import {
+  schemaModificationAtelier,
+  schemaNouvelAtelier,
+  schemaParamsAtelier,
+} from '../validation/schemas.js';
 
 /**
- * Couche présentation : traduit HTTP en appels au service, et le résultat en réponse HTTP.
- * Aucune règle métier ici.
+ * Couche présentation : valide l'entrée, appelle le service, choisit le code HTTP.
+ * Les erreurs remontent au gestionnaire d'erreurs (middlewares/erreurs.ts).
  */
 export class AteliersController {
   constructor(private readonly service: AteliersService) {}
@@ -14,19 +18,23 @@ export class AteliersController {
   };
 
   obtenir = async (req: Request, res: Response): Promise<void> => {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ erreur: "L'identifiant doit être un entier positif." });
-      return;
-    }
-    try {
-      res.json(await this.service.obtenir(id));
-    } catch (erreur) {
-      if (erreur instanceof ErreurIntrouvable) {
-        res.status(404).json({ erreur: erreur.message });
-        return;
-      }
-      throw erreur;
-    }
+    const { id } = schemaParamsAtelier.parse(req.params);
+    res.json(await this.service.obtenir(id));
+  };
+
+  creer = async (req: Request, res: Response): Promise<void> => {
+    const atelier = await this.service.creer(schemaNouvelAtelier.parse(req.body));
+    res.status(201).location(`/ateliers/${atelier.id}`).json(atelier);
+  };
+
+  modifier = async (req: Request, res: Response): Promise<void> => {
+    const { id } = schemaParamsAtelier.parse(req.params);
+    res.json(await this.service.modifier(id, schemaModificationAtelier.parse(req.body)));
+  };
+
+  supprimer = async (req: Request, res: Response): Promise<void> => {
+    const { id } = schemaParamsAtelier.parse(req.params);
+    await this.service.supprimer(id);
+    res.status(204).end();
   };
 }
