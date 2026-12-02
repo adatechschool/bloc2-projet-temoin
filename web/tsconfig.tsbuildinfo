@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/api.ts","./src/format.ts","./src/main.tsx","./src/personneDemo.tsx","./src/types.ts","./src/useRequete.ts","./src/components/Champ.tsx","./src/components/Etats.tsx","./src/components/TitrePage.tsx","./src/pages/DetailAtelier.tsx","./src/pages/ListeAteliers.tsx","./src/pages/NouvelAtelier.tsx","./vite.config.ts"],"version":"6.0.3"}

@@ -28,6 +28,7 @@ git switch main           # revenir à la dernière version
 | `s10` | Modéliser la base de données                  | [MCD, MLD et règles de gestion](docs/donnees.md), script de création SQL et données de démonstration                                                                                         |
 | `s11` | Requêter les données                          | Couche d'accès aux données PostgreSQL avec requêtes paramétrées, migrations, [requêtes avancées](api/db/requetes-avancees.sql), [relationnel ou documents](docs/relationnel-ou-documents.md) |
 | `s13` | Composants métier côté serveur                | CRUD des ateliers, inscriptions avec liste d'attente (verrou de transaction), validation Zod, gestionnaire d'erreurs centralisé                                                              |
+| `s14` | Interface React                               | Écrans branchés sur l'API (liste, détail, inscription, création), états chargement / erreur / vide, formulaire accessible                                                                    |
 
 ## Démarrer
 
@@ -43,6 +44,7 @@ npm test           # lance les tests
 npm run lint       # vérifie le style et les erreurs courantes
 npm run format     # remet le code en forme avec Prettier
 npm run dev -w api # lance l'API sur http://localhost:3000
+npm run dev -w web # lance le front sur http://localhost:5173 (dans un autre terminal)
 ```
 
 Essayer l'API :
@@ -84,6 +86,10 @@ api/                 l'interface de programmation (Node, Express, TypeScript)
   src/repositories/  couche d'accès aux données
   db/migrations/     les scripts SQL de création et d'évolution de la base
   tests/             les tests Vitest
+web/                 le front (React, TypeScript, Vite)
+  src/pages/         un composant par écran
+  src/components/    composants réutilisables (champ de formulaire accessible, états)
+  src/api.ts         les appels à l'API, typés
 docs/                architecture et décisions d'architecture (ADR)
 ```
 

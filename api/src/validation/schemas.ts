@@ -20,7 +20,7 @@ const champsAtelier = {
   titre: z.string().trim().min(1, 'Le titre est obligatoire.').max(120),
   description: z.string().trim().min(1, 'La description est obligatoire.').max(2000),
   debut: z.iso
-    .datetime({ offset: true, error: 'Date au format ISO 8601, avec fuseau.' })
+    .datetime({ offset: true, error: 'Indique une date et une heure valides.' })
     .transform((texte) => new Date(texte)),
   dureeMinutes: z
     .int()
