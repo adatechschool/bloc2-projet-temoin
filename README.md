@@ -32,8 +32,27 @@ git switch main           # revenir à la dernière version
 | `s16` | Authentification et autorisation              | Création de compte et connexion (bcrypt, JWT), rôles public et bibliothécaire, routes protégées, session côté front                                                                          |
 | `s17` | Tester                                        | [Plan de tests](docs/plan-de-tests.md), tests unitaires des services, tests d'intégration sur PostgreSQL (dont un test de concurrence), couverture                                           |
 | `s19` | Intégrer l'IA                                 | [Proposition de version FALC](docs/ia.md) par un modèle de langage (Ollama, Groq ou Mistral via `.env`), sortie JSON validée, tests avec un modèle simulé                                    |
+| `s22` | Rendre le projet installable                  | Un Dockerfile par service, Docker Compose (base, API, front), migrations au démarrage, `.env.example` documenté                                                                              |
 
-## Démarrer
+## Lancer avec Docker (le plus simple)
+
+Prérequis : Docker et Docker Compose.
+
+```bash
+cp .env.example .env            # puis changer POSTGRES_PASSWORD et JWT_SECRET
+docker compose up --build       # base, API et front ; les migrations s'appliquent au démarrage
+docker compose exec api node dist/db/charger-demo.js   # facultatif : données fictives
+```
+
+L'application est sur http://localhost:8080. Pour tout arrêter : `docker compose down` (ajouter `-v` pour effacer aussi la base).
+
+| Variable                                            | Rôle                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Accès à la base, utilisés par le conteneur `db` et par l'API        |
+| `JWT_SECRET`                                        | Secret de signature des jetons de connexion, au moins 32 caractères |
+| `IA_URL`, `IA_MODELE`, `IA_CLE`                     | Le modèle de langage (facultatif), voir [docs/ia.md](docs/ia.md)    |
+
+## Démarrer sans Docker (pour développer)
 
 Prérequis : Node 22 (voir `.nvmrc`) et PostgreSQL.
 

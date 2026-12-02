@@ -10,7 +10,8 @@
     "start": "node dist/server.js",
     "db:migrer": "tsx src/db/migrer.ts",
     "db:demo": "tsx src/db/charger-demo.ts",
-    "test:couverture": "vitest run --coverage"
+    "test:couverture": "vitest run --coverage",
+    "db:migrer:prod": "node dist/db/migrer.js"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
