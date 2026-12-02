@@ -25,6 +25,8 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
+      # A06 · Échoue si une dépendance a une faille connue de gravité haute ou critique.
+      - run: npm audit --audit-level=high
 
   tests:
     name: Tests (unitaires et intégration)

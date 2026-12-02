@@ -48,6 +48,10 @@ export const gestionnaireErreurs: ErrorRequestHandler = (erreur, _req, res, _nex
     res.status(400).json({ erreur: 'Le corps de la requête n’est pas du JSON valide.' });
     return;
   }
+  if ((erreur as { type?: string }).type === 'entity.too.large') {
+    res.status(413).json({ erreur: 'La requête est trop volumineuse.' });
+    return;
+  }
   // Erreur inattendue : on la journalise, mais on ne montre aucun détail technique au client.
   console.error(erreur);
   res.status(500).json({ erreur: 'Erreur interne. Réessaie plus tard.' });

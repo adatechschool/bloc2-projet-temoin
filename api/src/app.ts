@@ -1,4 +1,6 @@
 import express, { type Express } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import helmet from 'helmet';
 import { AteliersController } from './controllers/ateliers.controller.js';
 import { AuthController } from './controllers/auth.controller.js';
 import { InscriptionsController } from './controllers/inscriptions.controller.js';
@@ -24,12 +26,19 @@ export interface Dependances {
   modele?: ModeleLangage;
   /** Horloge injectable : les tests peuvent fixer « maintenant ». */
   maintenant?: () => Date;
+  /** Nombre d'essais de connexion autorisés par adresse IP et par quart d'heure. */
+  essaisConnexion?: number;
 }
 
 /** Assemble les trois couches à partir des dépôts de données fournis. */
 export function creerApp(deps: Dependances): Express {
   const app = express();
-  app.use(express.json());
+  // A05 · En-têtes de sécurité (et suppression de « X-Powered-By: Express »).
+  app.use(helmet());
+  // Derrière nginx ou l'hébergeur : on lit la vraie adresse IP dans X-Forwarded-For.
+  app.set('trust proxy', 1);
+  // A04 · Un corps de requête énorme ne doit pas saturer le serveur.
+  app.use(express.json({ limit: '20kb' }));
 
   app.get('/sante', (_req, res) => {
     res.json({ statut: 'ok' });
@@ -47,7 +56,15 @@ export function creerApp(deps: Dependances): Express {
   const inscriptionsController = new InscriptionsController(inscriptionsService);
   const authentifie = authentifier(authService);
 
-  app.use('/auth', routesAuth(authController));
+  // A07 · Limite les essais de mot de passe en série (attaque par force brute).
+  const limiteConnexion = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: deps.essaisConnexion ?? 10,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { erreur: 'Trop de tentatives de connexion. Réessaie dans un quart d’heure.' },
+  });
+  app.use('/auth', limiteConnexion, routesAuth(authController));
   app.use('/moi', routesMoi(authController, inscriptionsController, authentifie));
   app.use(
     '/ateliers',

@@ -51,6 +51,7 @@ export function appEnMemoire(modele?: ModeleLangage) {
     secretJwt: SECRET_TEST,
     modele,
     maintenant: () => AVANT_LES_ATELIERS,
+    essaisConnexion: 1000,
   });
 
   /** Crée une bibliothécaire et renvoie l'en-tête Authorization prêt à l'emploi. */

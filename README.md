@@ -34,6 +34,7 @@ git switch main           # revenir à la dernière version
 | `s19` | Intégrer l'IA                                 | [Proposition de version FALC](docs/ia.md) par un modèle de langage (Ollama, Groq ou Mistral via `.env`), sortie JSON validée, tests avec un modèle simulé                                    |
 | `s22` | Rendre le projet installable                  | Un Dockerfile par service, Docker Compose (base, API, front), migrations au démarrage, `.env.example` documenté                                                                              |
 | `s24` | Automatiser                                   | [Intégration continue](docs/integration-continue.md) GitHub Actions : style, lint, tests sur PostgreSQL, construction, images Docker                                                         |
+| `s25` | Sécuriser l'application                       | [Rapport de risques OWASP](docs/securite.md), en-têtes de sécurité, limite d'essais de connexion, taille des requêtes, tests d'injection de consigne                                         |
 
 ## Lancer avec Docker (le plus simple)
 

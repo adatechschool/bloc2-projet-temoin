@@ -34,6 +34,7 @@ describe.skipIf(!URL_TEST)('API branchée sur PostgreSQL', () => {
       personnes: new PersonnesPostgres(pool),
       secretJwt: SECRET_TEST,
       maintenant: () => AVANT_LES_ATELIERS,
+      essaisConnexion: 1000, // les tests se connectent souvent : on relève la limite
     });
   });
 
