@@ -1,0 +1,22 @@
+# Ajoute Prometheus et Grafana à l'application :
+#   docker compose -f docker-compose.yml -f docker-compose.supervision.yml up --build
+# Grafana : http://localhost:3001 (admin / admin au premier lancement, à changer).
+services:
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    volumes:
+      - ./supervision/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - '9090:9090'
+    depends_on:
+      - api
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    volumes:
+      - ./supervision/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./supervision/grafana/tableaux:/var/lib/grafana/tableaux:ro
+    ports:
+      - '3001:3000'
+    depends_on:
+      - prometheus

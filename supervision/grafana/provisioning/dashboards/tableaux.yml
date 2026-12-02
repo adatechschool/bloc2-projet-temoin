@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: Ateliers
+    folder: Ateliers
+    type: file
+    options:
+      path: /var/lib/grafana/tableaux

@@ -18,6 +18,7 @@ export const config = {
   get databaseUrl(): string {
     return obligatoire('DATABASE_URL');
   },
+  jetonMetriques: process.env.METRIQUES_JETON || undefined,
   originesAutorisees: (process.env.CORS_ORIGINES ?? '')
     .split(',')
     .map((origine) => origine.trim())

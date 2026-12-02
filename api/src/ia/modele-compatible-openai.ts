@@ -8,6 +8,8 @@ export interface ConfigModele {
   /** Inutile pour Ollama en local. Toujours dans .env, jamais dans le code. */
   cle?: string;
   delaiMs?: number;
+  /** Appelé après chaque réponse avec les jetons consommés (pour la supervision du coût). */
+  surUsage?: (usage: { entree: number; sortie: number }) => void;
 }
 
 /**
@@ -44,7 +46,16 @@ export class ModeleCompatibleOpenAI implements ModeleLangage {
     if (!reponse.ok) {
       throw new ErreurIA(`Le modèle de langage a répondu avec une erreur (${reponse.status}).`);
     }
-    const corps = (await reponse.json()) as { choices?: { message?: { content?: string } }[] };
+    const corps = (await reponse.json()) as {
+      choices?: { message?: { content?: string } }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
+    };
+    if (corps.usage) {
+      this.config.surUsage?.({
+        entree: corps.usage.prompt_tokens ?? 0,
+        sortie: corps.usage.completion_tokens ?? 0,
+      });
+    }
     const contenu = corps.choices?.[0]?.message?.content;
     if (typeof contenu !== 'string') {
       throw new ErreurIA('Le modèle de langage a renvoyé une réponse vide.');

@@ -13,6 +13,7 @@ import type { InscriptionsRepository } from './repositories/inscriptions.reposit
 import type { PersonnesRepository } from './repositories/personnes.repository.js';
 import { routesAteliers } from './routes/ateliers.routes.js';
 import { routesAuth, routesMoi } from './routes/auth.routes.js';
+import { Metriques } from './supervision/metriques.js';
 import { AteliersService } from './services/ateliers.service.js';
 import { AuthService } from './services/auth.service.js';
 import { InscriptionsService } from './services/inscriptions.service.js';
@@ -32,6 +33,10 @@ export interface Dependances {
    * Vide : aucune (en local et avec Docker Compose, le front passe par un proxy, même origine).
    */
   originesAutorisees?: string[];
+  /** Supervision Prometheus (facultative). */
+  metriques?: Metriques;
+  /** Jeton exigé pour lire /metriques (variable METRIQUES_JETON). */
+  jetonMetriques?: string;
   /** Nombre d'essais de connexion autorisés par adresse IP et par quart d'heure. */
   essaisConnexion?: number;
 }
@@ -50,12 +55,19 @@ export function creerApp(deps: Dependances): Express {
   // A04 · Un corps de requête énorme ne doit pas saturer le serveur.
   app.use(express.json({ limit: '20kb' }));
 
+  if (deps.metriques) {
+    app.use(deps.metriques.mesurer);
+    app.get('/metriques', deps.metriques.exposer(deps.jetonMetriques));
+  }
+
   app.get('/sante', (_req, res) => {
     res.json({ statut: 'ok' });
   });
 
   const authService = new AuthService(deps.personnes, deps.secretJwt);
-  const ateliersService = new AteliersService(deps.ateliers, deps.modele);
+  const modele =
+    deps.modele && deps.metriques ? deps.metriques.mesurerModele(deps.modele) : deps.modele;
+  const ateliersService = new AteliersService(deps.ateliers, modele);
   const inscriptionsService = new InscriptionsService(
     ateliersService,
     deps.inscriptions,
@@ -74,10 +86,12 @@ export function creerApp(deps: Dependances): Express {
     legacyHeaders: false,
     message: { erreur: 'Trop de tentatives de connexion. Réessaie dans un quart d’heure.' },
   });
-  app.use('/auth', limiteConnexion, routesAuth(authController));
-  app.use('/moi', routesMoi(authController, inscriptionsController, authentifie));
+  const base = Metriques.noterBase;
+  app.use('/auth', base, limiteConnexion, routesAuth(authController));
+  app.use('/moi', base, routesMoi(authController, inscriptionsController, authentifie));
   app.use(
     '/ateliers',
+    base,
     routesAteliers(new AteliersController(ateliersService), inscriptionsController, authentifie),
   );
 
