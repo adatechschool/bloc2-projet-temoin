@@ -1,10 +1,13 @@
 import type { Atelier, ModificationAtelier, NouvelAtelier } from '../domain/atelier.js';
 import type { Inscription } from '../domain/inscription.js';
+import type { Role } from '../domain/personne.js';
+import { ErreurConflit } from '../services/erreurs.js';
 import type { AteliersRepository } from './ateliers.repository.js';
 import type {
   InscriptionsRepository,
   InscriptionsVerrouillees,
 } from './inscriptions.repository.js';
+import type { PersonneAvecEmpreinte, PersonnesRepository } from './personnes.repository.js';
 
 type AtelierStocke = Omit<Atelier, 'placesRestantes'>;
 
@@ -81,6 +84,10 @@ export class InscriptionsEnMemoire implements InscriptionsRepository {
     return this.stockage.inscriptions.filter((i) => i.atelierId === atelierId);
   }
 
+  async listerPourPersonne(personneId: number): Promise<Inscription[]> {
+    return this.stockage.inscriptions.filter((i) => i.personneId === personneId);
+  }
+
   async avecAtelierVerrouille<T>(
     atelierId: number,
     travail: (inscriptions: InscriptionsVerrouillees) => Promise<T>,
@@ -115,5 +122,29 @@ export class InscriptionsEnMemoire implements InscriptionsRepository {
         if (inscription) inscription.statut = 'confirmee';
       },
     });
+  }
+}
+
+export class PersonnesEnMemoire implements PersonnesRepository {
+  personnes: PersonneAvecEmpreinte[] = [];
+
+  async trouverParEmail(email: string) {
+    return this.personnes.find((p) => p.email.toLowerCase() === email.toLowerCase());
+  }
+
+  async trouverParId(id: number) {
+    const personne = this.personnes.find((p) => p.id === id);
+    if (!personne) return undefined;
+    const { motDePasseHash: _empreinte, ...sansEmpreinte } = personne;
+    return sansEmpreinte;
+  }
+
+  async creer(p: { nom: string; email: string; role: Role; motDePasseHash: string }) {
+    if (await this.trouverParEmail(p.email)) {
+      throw new ErreurConflit('Cet enregistrement existe déjà.');
+    }
+    const personne = { id: this.personnes.length + 1, ...p };
+    this.personnes.push(personne);
+    return { id: personne.id, nom: p.nom, email: p.email, role: p.role };
   }
 }

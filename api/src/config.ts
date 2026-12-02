@@ -18,4 +18,9 @@ export const config = {
   get databaseUrl(): string {
     return obligatoire('DATABASE_URL');
   },
+  get secretJwt(): string {
+    const secret = obligatoire('JWT_SECRET');
+    if (secret.length < 32) throw new Error('JWT_SECRET doit faire au moins 32 caractères.');
+    return secret;
+  },
 };

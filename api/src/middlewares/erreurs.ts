@@ -1,6 +1,12 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { ZodError, z } from 'zod';
-import { ErreurConflit, ErreurIntrouvable, ErreurRegleMetier } from '../services/erreurs.js';
+import {
+  ErreurAuthentification,
+  ErreurConflit,
+  ErreurInterdit,
+  ErreurIntrouvable,
+  ErreurRegleMetier,
+} from '../services/erreurs.js';
 
 /**
  * Gestionnaire d'erreurs centralisé : un seul endroit traduit les erreurs en réponses HTTP.
@@ -9,6 +15,14 @@ import { ErreurConflit, ErreurIntrouvable, ErreurRegleMetier } from '../services
 export const gestionnaireErreurs: ErrorRequestHandler = (erreur, _req, res, _next) => {
   if (erreur instanceof ZodError) {
     res.status(400).json({ erreur: 'Données invalides.', details: z.flattenError(erreur) });
+    return;
+  }
+  if (erreur instanceof ErreurAuthentification) {
+    res.status(401).json({ erreur: erreur.message });
+    return;
+  }
+  if (erreur instanceof ErreurInterdit) {
+    res.status(403).json({ erreur: erreur.message });
     return;
   }
   if (erreur instanceof ErreurIntrouvable) {

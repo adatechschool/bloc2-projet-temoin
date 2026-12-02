@@ -29,6 +29,7 @@ git switch main           # revenir à la dernière version
 | `s11` | Requêter les données                          | Couche d'accès aux données PostgreSQL avec requêtes paramétrées, migrations, [requêtes avancées](api/db/requetes-avancees.sql), [relationnel ou documents](docs/relationnel-ou-documents.md) |
 | `s13` | Composants métier côté serveur                | CRUD des ateliers, inscriptions avec liste d'attente (verrou de transaction), validation Zod, gestionnaire d'erreurs centralisé                                                              |
 | `s14` | Interface React                               | Écrans branchés sur l'API (liste, détail, inscription, création), états chargement / erreur / vide, formulaire accessible                                                                    |
+| `s16` | Authentification et autorisation              | Création de compte et connexion (bcrypt, JWT), rôles public et bibliothécaire, routes protégées, session côté front                                                                          |
 
 ## Démarrer
 
@@ -47,31 +48,40 @@ npm run dev -w api # lance l'API sur http://localhost:3000
 npm run dev -w web # lance le front sur http://localhost:5173 (dans un autre terminal)
 ```
 
+Comptes de démonstration (tous fictifs), mot de passe `demo-ateliers-2027` :
+
+| Compte                                                                    | Rôle           |
+| ------------------------------------------------------------------------- | -------------- |
+| `nadia@mediatheque.example`                                               | bibliothécaire |
+| `louis@exemple.example`, `awa@exemple.example`, `camille@exemple.example` | public         |
+
 Essayer l'API :
 
 ```bash
-curl http://localhost:3000/ateliers
-curl http://localhost:3000/ateliers/3
+# Se connecter et garder le jeton
+JETON=$(curl -s -X POST http://localhost:3000/auth/connexion -H 'Content-Type: application/json' \
+  -d '{"email":"louis@exemple.example","motDePasse":"demo-ateliers-2027"}' | node -pe "JSON.parse(require('fs').readFileSync(0)).jeton")
 
-# Créer un atelier
-curl -X POST http://localhost:3000/ateliers -H 'Content-Type: application/json' \
-  -d '{"titre":"Fabriquer un herbier","description":"Sécher et classer des plantes.","debut":"2027-03-10T14:00:00+01:00","dureeMinutes":90,"places":1,"lieu":"Jardin","creePar":1}'
-
-# Inscrire la personne 2 à l'atelier 5, puis la désinscrire
-curl -X POST http://localhost:3000/ateliers/5/inscriptions -H 'Content-Type: application/json' -d '{"personneId":2}'
-curl -X DELETE http://localhost:3000/ateliers/5/inscriptions/2
+# S'inscrire à l'atelier 1, voir ses inscriptions, se désinscrire
+curl -X POST http://localhost:3000/ateliers/1/inscriptions -H "Authorization: Bearer $JETON"
+curl http://localhost:3000/moi/inscriptions -H "Authorization: Bearer $JETON"
+curl -X DELETE http://localhost:3000/ateliers/1/inscriptions/moi -H "Authorization: Bearer $JETON"
 ```
 
-| Méthode | Route                                    | Effet                                                 | Codes              |
-| ------- | ---------------------------------------- | ----------------------------------------------------- | ------------------ |
-| GET     | `/ateliers`                              | Liste des ateliers                                    | 200                |
-| POST    | `/ateliers`                              | Crée un atelier                                       | 201, 400           |
-| GET     | `/ateliers/:id`                          | Un atelier                                            | 200, 404           |
-| PATCH   | `/ateliers/:id`                          | Modifie un atelier                                    | 200, 400, 404, 422 |
-| DELETE  | `/ateliers/:id`                          | Supprime un atelier                                   | 204, 404           |
-| GET     | `/ateliers/:id/inscriptions`             | Inscriptions d'un atelier                             | 200, 404           |
-| POST    | `/ateliers/:id/inscriptions`             | Inscrit (confirmée ou en liste d'attente)             | 201, 404, 409, 422 |
-| DELETE  | `/ateliers/:id/inscriptions/:personneId` | Désinscrit et libère la place pour la liste d'attente | 200, 404           |
+| Méthode             | Route                                    | Accès          | Effet                                                  |
+| ------------------- | ---------------------------------------- | -------------- | ------------------------------------------------------ |
+| POST                | `/auth/compte`                           | tout le monde  | Crée un compte public et renvoie un jeton              |
+| POST                | `/auth/connexion`                        | tout le monde  | Renvoie un jeton                                       |
+| GET                 | `/moi`                                   | connectée      | La personne connectée                                  |
+| GET                 | `/moi/inscriptions`                      | connectée      | Ses inscriptions                                       |
+| GET                 | `/ateliers`, `/ateliers/:id`             | tout le monde  | Liste et détail des ateliers                           |
+| POST, PATCH, DELETE | `/ateliers`, `/ateliers/:id`             | bibliothécaire | Créer, modifier, supprimer un atelier                  |
+| GET                 | `/ateliers/:id/inscriptions`             | bibliothécaire | Inscriptions d'un atelier                              |
+| POST                | `/ateliers/:id/inscriptions`             | connectée      | S'inscrire (confirmée ou liste d'attente)              |
+| DELETE              | `/ateliers/:id/inscriptions/moi`         | connectée      | Se désinscrire ; la place revient à la liste d'attente |
+| DELETE              | `/ateliers/:id/inscriptions/:personneId` | bibliothécaire | Désinscrire une personne                               |
+
+Codes d'erreur : 400 données invalides · 401 non connectée · 403 pas le droit · 404 introuvable · 409 conflit (déjà inscrite) · 422 règle métier (atelier commencé).
 
 ## Organisation du dépôt
 

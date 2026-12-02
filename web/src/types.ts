@@ -20,3 +20,15 @@ export interface Inscription {
 export interface ErreursChamps {
   [champ: string]: string[] | undefined;
 }
+
+export interface Personne {
+  id: number;
+  nom: string;
+  email: string;
+  role: 'public' | 'bibliothecaire';
+}
+
+export interface Session {
+  jeton: string;
+  personne: Personne;
+}

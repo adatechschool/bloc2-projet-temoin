@@ -13,7 +13,10 @@ export default tseslint.config(
     rules: {
       // On interdit `any` : si on ne connaît pas le type, on écrit `unknown` et on vérifie.
       '@typescript-eslint/no-explicit-any': 'error',
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
     },
   },
   {

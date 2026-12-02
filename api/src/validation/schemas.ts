@@ -30,18 +30,25 @@ const champsAtelier = {
   lieu: z.string().trim().min(1).max(120),
 };
 
-export const schemaNouvelAtelier = z.object({
-  ...champsAtelier,
-  // Temporaire : à la séquence 16, la créatrice sera la personne connectée.
-  creePar: schemaId,
-});
+export const schemaNouvelAtelier = z.object(champsAtelier);
 
 export const schemaModificationAtelier = z
   .object(champsAtelier)
   .partial()
   .refine((valeur) => Object.keys(valeur).length > 0, 'Aucun champ à modifier.');
 
-export const schemaNouvelleInscription = z.object({
-  // Temporaire : à la séquence 16, on inscrira la personne connectée.
-  personneId: schemaId,
+const email = z.email('Adresse e-mail invalide.').trim().toLowerCase().max(200);
+
+export const schemaCreationCompte = z.object({
+  nom: z.string().trim().min(1, 'Le nom est obligatoire.').max(120),
+  email,
+  motDePasse: z
+    .string()
+    .min(12, 'Le mot de passe doit faire au moins 12 caractères.')
+    .max(72, 'Le mot de passe doit faire au plus 72 caractères.'),
+});
+
+export const schemaConnexion = z.object({
+  email,
+  motDePasse: z.string().min(1, 'Le mot de passe est obligatoire.'),
 });

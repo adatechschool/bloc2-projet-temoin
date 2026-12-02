@@ -17,3 +17,13 @@ export class ErreurConflit extends Error {
 export class ErreurRegleMetier extends Error {
   readonly name = 'ErreurRegleMetier';
 }
+
+/** Identité non prouvée : pas de jeton, jeton invalide, mauvais mot de passe. → 401 */
+export class ErreurAuthentification extends Error {
+  readonly name = 'ErreurAuthentification';
+}
+
+/** Identité connue, mais pas le droit de faire cette action. → 403 */
+export class ErreurInterdit extends Error {
+  readonly name = 'ErreurInterdit';
+}

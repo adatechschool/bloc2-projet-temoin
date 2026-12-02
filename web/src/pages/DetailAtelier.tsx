@@ -4,15 +4,20 @@ import { api, ErreurApi } from '../api';
 import { Chargement, MessageErreur } from '../components/Etats';
 import { TitrePage } from '../components/TitrePage';
 import { formaterDate, formaterDuree, libellePlaces } from '../format';
-import { usePersonneDemo } from '../personneDemo';
+import { useSession } from '../session';
 import { useRequete } from '../useRequete';
 
 export function DetailAtelier() {
   const id = Number(useParams().id);
-  const { personneId } = usePersonneDemo();
+  const { personne } = useSession();
+  const connectee = personne !== null;
   const charger = useCallback(
-    () => Promise.all([api.obtenirAtelier(id), api.listerInscriptions(id)]),
-    [id],
+    () =>
+      Promise.all([
+        api.obtenirAtelier(id),
+        connectee ? api.mesInscriptions() : Promise.resolve([]),
+      ]),
+    [id, connectee],
   );
   const [resultat, recharger] = useRequete(charger);
   const [message, setMessage] = useState<{ texte: string; erreur: boolean } | null>(null);
@@ -23,8 +28,8 @@ export function DetailAtelier() {
     return <MessageErreur message={resultat.message} reessayer={recharger} />;
   }
 
-  const [atelier, inscriptions] = resultat.donnees;
-  const monInscription = inscriptions.find((i) => i.personneId === personneId);
+  const [atelier, mesInscriptions] = resultat.donnees;
+  const monInscription = mesInscriptions.find((i) => i.atelierId === atelier.id);
 
   async function agir(action: () => Promise<string>) {
     setEnvoi(true);
@@ -44,7 +49,7 @@ export function DetailAtelier() {
 
   const inscrire = () =>
     agir(async () => {
-      const inscription = await api.inscrire(atelier.id, personneId);
+      const inscription = await api.inscrire(atelier.id);
       return inscription.statut === 'confirmee'
         ? 'C’est noté : ta place est confirmée.'
         : 'L’atelier est complet : tu es en liste d’attente. On te garde la prochaine place libérée.';
@@ -52,7 +57,7 @@ export function DetailAtelier() {
 
   const desinscrire = () =>
     agir(async () => {
-      await api.desinscrire(atelier.id, personneId);
+      await api.desinscrire(atelier.id);
       return 'Ta désinscription est prise en compte.';
     });
 
@@ -81,7 +86,14 @@ export function DetailAtelier() {
         {message?.texte}
       </div>
 
-      {monInscription ? (
+      {!connectee ? (
+        <p>
+          <Link to="/connexion" state={{ retour: `/ateliers/${atelier.id}` }}>
+            Connecte-toi
+          </Link>{' '}
+          pour t’inscrire à cet atelier.
+        </p>
+      ) : monInscription ? (
         <>
           <p>
             {monInscription.statut === 'confirmee'

@@ -40,7 +40,6 @@ export function NouvelAtelier() {
         dureeMinutes: Number(donnees.get('dureeMinutes')),
         places: Number(donnees.get('places')),
         lieu: donnees.get('lieu'),
-        creePar: 1, // Temporaire : la bibliothécaire connectée à la séquence 16.
       });
       navigate(`/ateliers/${atelier.id}`);
     } catch (erreur) {

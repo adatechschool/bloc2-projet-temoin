@@ -1,4 +1,4 @@
-import type { Atelier, ErreursChamps, Inscription } from './types';
+import type { Atelier, ErreursChamps, Inscription, Session } from './types';
 
 /** Erreur renvoyée par l'API, avec le code HTTP et, si besoin, les erreurs par champ. */
 export class ErreurApi extends Error {
@@ -11,12 +11,23 @@ export class ErreurApi extends Error {
   }
 }
 
+let jeton: string | null = null;
+
+/** Appelé par la session : chaque requête porte ensuite le jeton de connexion. */
+export function definirJeton(nouveau: string | null): void {
+  jeton = nouveau;
+}
+
 async function requete<T>(chemin: string, options: RequestInit = {}): Promise<T> {
   let reponse: Response;
   try {
     reponse = await fetch(`/api${chemin}`, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...options.headers },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}),
+        ...options.headers,
+      },
     });
   } catch {
     throw new ErreurApi('Le serveur ne répond pas. Vérifie ta connexion et réessaie.', 0);
@@ -38,16 +49,21 @@ export const api = {
   obtenirAtelier: (id: number) => requete<Atelier>(`/ateliers/${id}`),
   creerAtelier: (atelier: Record<string, unknown>) =>
     requete<Atelier>('/ateliers', { method: 'POST', body: JSON.stringify(atelier) }),
-  listerInscriptions: (atelierId: number) =>
-    requete<Inscription[]>(`/ateliers/${atelierId}/inscriptions`),
-  inscrire: (atelierId: number, personneId: number) =>
-    requete<Inscription>(`/ateliers/${atelierId}/inscriptions`, {
-      method: 'POST',
-      body: JSON.stringify({ personneId }),
+  mesInscriptions: () => requete<Inscription[]>('/moi/inscriptions'),
+  inscrire: (atelierId: number) =>
+    requete<Inscription>(`/ateliers/${atelierId}/inscriptions`, { method: 'POST' }),
+  desinscrire: (atelierId: number) =>
+    requete<{ personnePromue: number | null }>(`/ateliers/${atelierId}/inscriptions/moi`, {
+      method: 'DELETE',
     }),
-  desinscrire: (atelierId: number, personneId: number) =>
-    requete<{ personnePromue: number | null }>(
-      `/ateliers/${atelierId}/inscriptions/${personneId}`,
-      { method: 'DELETE' },
-    ),
+  connecter: (email: string, motDePasse: string) =>
+    requete<Session>('/auth/connexion', {
+      method: 'POST',
+      body: JSON.stringify({ email, motDePasse }),
+    }),
+  creerCompte: (nom: string, email: string, motDePasse: string) =>
+    requete<Session>('/auth/compte', {
+      method: 'POST',
+      body: JSON.stringify({ nom, email, motDePasse }),
+    }),
 };

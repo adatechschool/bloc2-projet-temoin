@@ -4,6 +4,7 @@ import { creerApp } from '../src/app.js';
 import {
   AteliersEnMemoire,
   InscriptionsEnMemoire,
+  PersonnesEnMemoire,
   StockageEnMemoire,
 } from '../src/repositories/ateliers.memoire.js';
 
@@ -22,6 +23,8 @@ beforeEach(() => {
   app = creerApp({
     ateliers: new AteliersEnMemoire(stockage),
     inscriptions: new InscriptionsEnMemoire(stockage),
+    personnes: new PersonnesEnMemoire(),
+    secretJwt: 'secret-de-test-secret-de-test-secret-de-test',
   });
 });
 
@@ -42,9 +45,8 @@ describe('GET /ateliers/:id', () => {
 });
 
 describe('POST /ateliers', () => {
-  it('refuse un atelier sans titre, avec le détail de l’erreur', async () => {
+  it('refuse une personne non connectée', async () => {
     const reponse = await request(app).post('/ateliers').send({ places: 3 });
-    expect(reponse.status).toBe(400);
-    expect(reponse.body.details.fieldErrors).toHaveProperty('titre');
+    expect(reponse.status).toBe(401);
   });
 });

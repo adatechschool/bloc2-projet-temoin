@@ -21,6 +21,10 @@ export class InscriptionsService {
     return this.repository.listerPourAtelier(atelierId);
   }
 
+  mesInscriptions(personneId: number): Promise<Inscription[]> {
+    return this.repository.listerPourPersonne(personneId);
+  }
+
   async inscrire(atelierId: number, personneId: number): Promise<Inscription> {
     const atelier = await this.ateliers.obtenir(atelierId);
     if (estCommence(atelier.debut, this.maintenant())) {
