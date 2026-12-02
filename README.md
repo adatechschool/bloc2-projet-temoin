@@ -13,31 +13,33 @@ Une médiathèque propose des ateliers gratuits (initiation au numérique, ateli
 
 ## Suivre la construction séquence par séquence
 
-Chaque étape du tronc commun a un **tag** Git. Pour voir le code tel qu'il est à la fin d'une séquence :
+Chaque étape du tronc commun a sa **branche** `sequence/sXX`. Pour voir le code tel qu'il est à la fin d'une séquence :
 
 ```bash
-git fetch --tags
-git switch --detach s08   # le code à la fin de la séquence 8
+git fetch
+git switch sequence/s08   # le code à la fin de la séquence 8
 git switch main           # revenir à la dernière version
 ```
 
-| Tag   | Séquence                                      | Ce qui apparaît                                                                                                                                                                              |
-| ----- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `s07` | Environnement TypeScript et collaboration Git | TypeScript strict, ESLint, Prettier, un premier test Vitest                                                                                                                                  |
-| `s08` | Architecture en couches et API                | API Express en trois couches (routes, contrôleurs, services), stockage en mémoire, [schéma](docs/architecture.md) et [ADR 0001](docs/adr/0001-architecture-en-couches.md)                    |
-| `s10` | Modéliser la base de données                  | [MCD, MLD et règles de gestion](docs/donnees.md), script de création SQL et données de démonstration                                                                                         |
-| `s11` | Requêter les données                          | Couche d'accès aux données PostgreSQL avec requêtes paramétrées, migrations, [requêtes avancées](api/db/requetes-avancees.sql), [relationnel ou documents](docs/relationnel-ou-documents.md) |
-| `s13` | Composants métier côté serveur                | CRUD des ateliers, inscriptions avec liste d'attente (verrou de transaction), validation Zod, gestionnaire d'erreurs centralisé                                                              |
-| `s14` | Interface React                               | Écrans branchés sur l'API (liste, détail, inscription, création), états chargement / erreur / vide, formulaire accessible                                                                    |
-| `s16` | Authentification et autorisation              | Création de compte et connexion (bcrypt, JWT), rôles public et bibliothécaire, routes protégées, session côté front                                                                          |
-| `s17` | Tester                                        | [Plan de tests](docs/plan-de-tests.md), tests unitaires des services, tests d'intégration sur PostgreSQL (dont un test de concurrence), couverture                                           |
-| `s19` | Intégrer l'IA                                 | [Proposition de version FALC](docs/ia.md) par un modèle de langage (Ollama, Groq ou Mistral via `.env`), sortie JSON validée, tests avec un modèle simulé                                    |
-| `s22` | Rendre le projet installable                  | Un Dockerfile par service, Docker Compose (base, API, front), migrations au démarrage, `.env.example` documenté                                                                              |
-| `s24` | Automatiser                                   | [Intégration continue](docs/integration-continue.md) GitHub Actions : style, lint, tests sur PostgreSQL, construction, images Docker                                                         |
-| `s25` | Sécuriser l'application                       | [Rapport de risques OWASP](docs/securite.md), en-têtes de sécurité, limite d'essais de connexion, taille des requêtes, tests d'injection de consigne                                         |
-| `s27` | Mettre en production                          | [Déploiement](docs/deploiement.md) sur Render et Neon (préproduction puis production), CORS, procédure de retour arrière                                                                     |
-| `s28` | Superviser et maîtriser les coûts             | [Supervision](docs/supervision.md) : métriques Prometheus (requêtes, erreurs, appels et jetons IA), tableau de bord Grafana, alerte sur le taux d'erreur, méthode de calcul du coût de l'IA  |
-| `s31` | Consolider                                    | [Audit d'accessibilité](docs/accessibilite.md) (axe-core et vérifications manuelles RGAA), titres de page, lien d'évitement corrigé                                                          |
+Ces branches sont des repères figés : on ne pousse jamais dessus. Les évolutions du projet témoin se font sur `main`.
+
+| Branche        | Séquence                                      | Ce qui apparaît                                                                                                                                                                              |
+| -------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sequence/s07` | Environnement TypeScript et collaboration Git | TypeScript strict, ESLint, Prettier, un premier test Vitest                                                                                                                                  |
+| `sequence/s08` | Architecture en couches et API                | API Express en trois couches (routes, contrôleurs, services), stockage en mémoire, [schéma](docs/architecture.md) et [ADR 0001](docs/adr/0001-architecture-en-couches.md)                    |
+| `sequence/s10` | Modéliser la base de données                  | [MCD, MLD et règles de gestion](docs/donnees.md), script de création SQL et données de démonstration                                                                                         |
+| `sequence/s11` | Requêter les données                          | Couche d'accès aux données PostgreSQL avec requêtes paramétrées, migrations, [requêtes avancées](api/db/requetes-avancees.sql), [relationnel ou documents](docs/relationnel-ou-documents.md) |
+| `sequence/s13` | Composants métier côté serveur                | CRUD des ateliers, inscriptions avec liste d'attente (verrou de transaction), validation Zod, gestionnaire d'erreurs centralisé                                                              |
+| `sequence/s14` | Interface React                               | Écrans branchés sur l'API (liste, détail, inscription, création), états chargement / erreur / vide, formulaire accessible                                                                    |
+| `sequence/s16` | Authentification et autorisation              | Création de compte et connexion (bcrypt, JWT), rôles public et bibliothécaire, routes protégées, session côté front                                                                          |
+| `sequence/s17` | Tester                                        | [Plan de tests](docs/plan-de-tests.md), tests unitaires des services, tests d'intégration sur PostgreSQL (dont un test de concurrence), couverture                                           |
+| `sequence/s19` | Intégrer l'IA                                 | [Proposition de version FALC](docs/ia.md) par un modèle de langage (Ollama, Groq ou Mistral via `.env`), sortie JSON validée, tests avec un modèle simulé                                    |
+| `sequence/s22` | Rendre le projet installable                  | Un Dockerfile par service, Docker Compose (base, API, front), migrations au démarrage, `.env.example` documenté                                                                              |
+| `sequence/s24` | Automatiser                                   | [Intégration continue](docs/integration-continue.md) GitHub Actions : style, lint, tests sur PostgreSQL, construction, images Docker                                                         |
+| `sequence/s25` | Sécuriser l'application                       | [Rapport de risques OWASP](docs/securite.md), en-têtes de sécurité, limite d'essais de connexion, taille des requêtes, tests d'injection de consigne                                         |
+| `sequence/s27` | Mettre en production                          | [Déploiement](docs/deploiement.md) sur Render et Neon (préproduction puis production), CORS, procédure de retour arrière                                                                     |
+| `sequence/s28` | Superviser et maîtriser les coûts             | [Supervision](docs/supervision.md) : métriques Prometheus (requêtes, erreurs, appels et jetons IA), tableau de bord Grafana, alerte sur le taux d'erreur, méthode de calcul du coût de l'IA  |
+| `sequence/s31` | Consolider                                    | [Audit d'accessibilité](docs/accessibilite.md) (axe-core et vérifications manuelles RGAA), titres de page, lien d'évitement corrigé                                                          |
 
 ## Lancer avec Docker (le plus simple)
 
