@@ -1,7 +1,7 @@
 import type { Atelier } from '../domain/atelier.js';
 import type { AteliersRepository } from './ateliers.repository.js';
 
-/** Stockage en mémoire, le temps d'avoir une base de données (séquences 10 et 11). */
+/** Stockage en mémoire : utile pour tester les services sans base de données. */
 export class AteliersEnMemoire implements AteliersRepository {
   constructor(private readonly ateliers: Atelier[]) {}
 
@@ -23,6 +23,7 @@ export const ateliersDeDemonstration: Atelier[] = [
     dureeMinutes: 90,
     places: 8,
     lieu: 'Espace numérique',
+    placesRestantes: 7,
   },
   {
     id: 2,
@@ -32,5 +33,6 @@ export const ateliersDeDemonstration: Atelier[] = [
     dureeMinutes: 120,
     places: 12,
     lieu: 'Salle Hubertine-Auclert',
+    placesRestantes: 12,
   },
 ];

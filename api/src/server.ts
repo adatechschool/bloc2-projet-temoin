@@ -1,9 +1,11 @@
 import { creerApp } from './app.js';
-import { AteliersEnMemoire, ateliersDeDemonstration } from './repositories/ateliers.memoire.js';
+import { config } from './config.js';
+import { creerPool } from './db/pool.js';
+import { AteliersPostgres } from './repositories/ateliers.postgres.js';
 
-const port = Number(process.env.PORT ?? 3000);
-const app = creerApp(new AteliersEnMemoire(ateliersDeDemonstration));
+const pool = creerPool(config.databaseUrl);
+const app = creerApp(new AteliersPostgres(pool));
 
-app.listen(port, () => {
-  console.log(`API des ateliers sur http://localhost:${port}`);
+app.listen(config.port, () => {
+  console.log(`API des ateliers sur http://localhost:${config.port}`);
 });

@@ -7,4 +7,6 @@ export interface Atelier {
   dureeMinutes: number;
   places: number;
   lieu: string;
+  /** Places encore libres : places moins inscriptions confirmées. */
+  placesRestantes: number;
 }

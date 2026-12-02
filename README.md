@@ -21,18 +21,23 @@ git switch --detach s08   # le code à la fin de la séquence 8
 git switch main           # revenir à la dernière version
 ```
 
-| Tag   | Séquence                                      | Ce qui apparaît                                                                                                                                                           |
-| ----- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `s07` | Environnement TypeScript et collaboration Git | TypeScript strict, ESLint, Prettier, un premier test Vitest                                                                                                               |
-| `s08` | Architecture en couches et API                | API Express en trois couches (routes, contrôleurs, services), stockage en mémoire, [schéma](docs/architecture.md) et [ADR 0001](docs/adr/0001-architecture-en-couches.md) |
-| `s10` | Modéliser la base de données                  | [MCD, MLD et règles de gestion](docs/donnees.md), script de création SQL et données de démonstration                                                                      |
+| Tag   | Séquence                                      | Ce qui apparaît                                                                                                                                                                              |
+| ----- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `s07` | Environnement TypeScript et collaboration Git | TypeScript strict, ESLint, Prettier, un premier test Vitest                                                                                                                                  |
+| `s08` | Architecture en couches et API                | API Express en trois couches (routes, contrôleurs, services), stockage en mémoire, [schéma](docs/architecture.md) et [ADR 0001](docs/adr/0001-architecture-en-couches.md)                    |
+| `s10` | Modéliser la base de données                  | [MCD, MLD et règles de gestion](docs/donnees.md), script de création SQL et données de démonstration                                                                                         |
+| `s11` | Requêter les données                          | Couche d'accès aux données PostgreSQL avec requêtes paramétrées, migrations, [requêtes avancées](api/db/requetes-avancees.sql), [relationnel ou documents](docs/relationnel-ou-documents.md) |
 
 ## Démarrer
 
-Prérequis : Node 22 (voir `.nvmrc`).
+Prérequis : Node 22 (voir `.nvmrc`) et PostgreSQL.
 
 ```bash
 npm install        # installe les dépendances de tout le dépôt
+cp api/.env.example api/.env    # puis adapter DATABASE_URL
+createdb ateliers
+npm run db:migrer -w api        # crée les tables
+npm run db:demo -w api          # ajoute des données fictives
 npm test           # lance les tests
 npm run lint       # vérifie le style et les erreurs courantes
 npm run format     # remet le code en forme avec Prettier
