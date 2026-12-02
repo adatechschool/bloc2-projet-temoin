@@ -18,6 +18,10 @@ export const config = {
   get databaseUrl(): string {
     return obligatoire('DATABASE_URL');
   },
+  originesAutorisees: (process.env.CORS_ORIGINES ?? '')
+    .split(',')
+    .map((origine) => origine.trim())
+    .filter(Boolean),
   /** Le modèle de langage : changer de fournisseur = changer ces trois lignes du .env. */
   get ia() {
     const url = process.env.IA_URL;

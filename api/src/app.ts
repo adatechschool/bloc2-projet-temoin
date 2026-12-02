@@ -1,3 +1,4 @@
+import cors from 'cors';
 import express, { type Express } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
@@ -26,6 +27,11 @@ export interface Dependances {
   modele?: ModeleLangage;
   /** Horloge injectable : les tests peuvent fixer « maintenant ». */
   maintenant?: () => Date;
+  /**
+   * Origines autorisées à appeler l'API depuis un navigateur (front hébergé ailleurs).
+   * Vide : aucune (en local et avec Docker Compose, le front passe par un proxy, même origine).
+   */
+  originesAutorisees?: string[];
   /** Nombre d'essais de connexion autorisés par adresse IP et par quart d'heure. */
   essaisConnexion?: number;
 }
@@ -35,6 +41,10 @@ export function creerApp(deps: Dependances): Express {
   const app = express();
   // A05 · En-têtes de sécurité (et suppression de « X-Powered-By: Express »).
   app.use(helmet());
+  // CORS : seules les origines listées (CORS_ORIGINES) peuvent appeler l'API depuis un navigateur.
+  if (deps.originesAutorisees?.length) {
+    app.use(cors({ origin: deps.originesAutorisees }));
+  }
   // Derrière nginx ou l'hébergeur : on lit la vraie adresse IP dans X-Forwarded-For.
   app.set('trust proxy', 1);
   // A04 · Un corps de requête énorme ne doit pas saturer le serveur.

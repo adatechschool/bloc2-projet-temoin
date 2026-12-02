@@ -123,3 +123,30 @@ describe('LLM01 · Injection de consigne (OWASP Top 10 pour les applications LLM
     ).toThrow();
   });
 });
+
+describe('CORS', () => {
+  function app(originesAutorisees?: string[]) {
+    const stockage = new StockageEnMemoire();
+    return creerApp({
+      ateliers: new AteliersEnMemoire(stockage),
+      inscriptions: new InscriptionsEnMemoire(stockage),
+      personnes: new PersonnesEnMemoire(),
+      secretJwt: SECRET_TEST,
+      originesAutorisees,
+    });
+  }
+
+  it('autorise seulement le front déclaré', async () => {
+    const api = app(['https://ateliers.example']);
+    const autorise = await request(api).get('/sante').set('Origin', 'https://ateliers.example');
+    const refuse = await request(api).get('/sante').set('Origin', 'https://pirate.example');
+
+    expect(autorise.headers['access-control-allow-origin']).toBe('https://ateliers.example');
+    expect(refuse.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it("n'autorise aucune autre origine par défaut", async () => {
+    const reponse = await request(app()).get('/sante').set('Origin', 'https://pirate.example');
+    expect(reponse.headers['access-control-allow-origin']).toBeUndefined();
+  });
+});

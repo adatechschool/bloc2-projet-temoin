@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, production]
   pull_request:
 
 # Si on pousse deux fois de suite sur la même branche, on annule la première exécution.

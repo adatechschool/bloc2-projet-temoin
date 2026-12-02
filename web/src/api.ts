@@ -11,6 +11,13 @@ export class ErreurApi extends Error {
   }
 }
 
+/**
+ * Adresse de l'API. En local et avec Docker, « /api » (même origine, via un proxy).
+ * Quand le front est hébergé à part, on la fixe au moment de la construction :
+ * VITE_API_URL=https://ateliers-api.onrender.com npm run build -w web
+ */
+const URL_API = import.meta.env.VITE_API_URL ?? '/api';
+
 let jeton: string | null = null;
 
 /** Appelé par la session : chaque requête porte ensuite le jeton de connexion. */
@@ -21,7 +28,7 @@ export function definirJeton(nouveau: string | null): void {
 async function requete<T>(chemin: string, options: RequestInit = {}): Promise<T> {
   let reponse: Response;
   try {
-    reponse = await fetch(`/api${chemin}`, {
+    reponse = await fetch(`${URL_API}${chemin}`, {
       ...options,
       headers: {
         'Content-Type': 'application/json',

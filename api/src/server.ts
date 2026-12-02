@@ -13,6 +13,7 @@ const app = creerApp({
   personnes: new PersonnesPostgres(pool),
   secretJwt: config.secretJwt,
   modele: config.ia && new ModeleCompatibleOpenAI(config.ia),
+  originesAutorisees: config.originesAutorisees,
 });
 
 app.listen(config.port, () => {
